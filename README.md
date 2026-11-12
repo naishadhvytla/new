@@ -1,32 +1,34 @@
 # Naishadh Vytla · Portfolio
 
-A personal portfolio built as an original, multiverse-comic-inspired site: halftone print, misregistered colour plates, diagonal panel cuts and hand-timed motion. Plain HTML, CSS and JavaScript with no build step and no runtime dependencies beyond Google Fonts.
+A one-page professional portfolio: a single reading column, hairline rules, monospace metadata and one accent colour, in light and dark. Plain HTML, CSS and JavaScript with no build step and no runtime dependencies beyond Google Fonts (Geist and Geist Mono).
 
-All artwork (skylines, portal, web geometry, research schematics, project covers) is drawn procedurally in `js/main.js` from a seeded random generator, so it looks the same on every visit and needs no image files. Figures are labelled as method schematics; they are not results.
+The earlier comic-style version of this site is in the git history (up to commit `f96441e`).
 
 ## Structure
 
 ```
-index.html                 Content and markup for every chapter
-css/style.css              Design tokens, layout, components, motion keyframes
-js/main.js                 Art generators, reveals, constellation tabs, project files, filters, form
-404.html                   "Wrong universe" page that GitHub Pages serves for missing paths
+index.html                 All content and markup
+css/style.css              Colour tokens (light and dark), layout, components
+js/main.js                 Theme toggle, section index, copy email, pose tile
+404.html                   Page GitHub Pages serves for missing paths
 assets/                    favicon.svg, favicon-48.png, apple-touch-icon.png, social-card.png
 tools/social-card.html     Source for assets/social-card.png (render at 1200×630 and screenshot)
 tests/smoke.mjs            CI-only Playwright smoke test (not needed to run the site)
 .github/workflows/check.yml  HTML validation, link check and smoke test on every push
 ```
 
-| Chapter | Section id | Treatment |
+| Section | id | What it holds |
 | --- | --- | --- |
-| Cover | `#cover` | Comic-cover hero: name assembles letter by letter, portal and parallax city, proof stats that link to the papers |
-| 1 · Origin story | `#about` | Paper comic page of six panels, coursework, current role |
-| 2 · Research verse | `#research` | Editorial spread, "My part" lines, schematic figure per manuscript |
-| 3 · The multiverse | `#projects` | One accent colour per project, filters, project files with pipeline strips and shareable `?project=` links |
-| 4 · Power system | `#skills` | Constellation of ARIA tabs (a 2×3 grid on phones); "Used in" lines link to the work |
-| 5 · The timeline | `#timeline` | Diagonal comic strip threaded by a scroll-drawn strand |
-| 6 · Collectibles | `#achievements` | Trading cards on a paper ground; a swipe deck with a counter on phones |
-| 7 · Final panel | `#contact` | Portal, copyable email, message composer |
+| About | `#about` | Name, current role, a three-paragraph summary that links to the work, and three headline figures |
+| Work & Experience | `#experience` | Calibo AI Academy and the Smart Swift Innovations internship |
+| Research | `#research` | Four manuscripts with status, venue, authors, "My part" lines and results |
+| Selected Projects | `#projects` | Clarity, RAG Document QA, AI Resume Screener, generative-model experiments |
+| Technical Stack | `#stack` | Six skill groups |
+| Education | `#education` | Degree, CGPA, coursework |
+| Recognition | `#recognition` | Hackathon, scholarship and certifications |
+| Contact | `#contact` | Email with a copy button |
+
+Papers and projects have their own anchors (`#paper-btfusevit`, `#project-clarity` and so on), so you can link straight to one.
 
 ## Run it locally
 
@@ -44,7 +46,8 @@ Settings → Pages → Source: *Deploy from a branch* → pick the branch and `/
 The site assumes it lives at `https://naishadhvytla.github.io/new/`. If you use another URL or a custom domain, change it in all of these places:
 
 - `index.html`: `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, and `url` in the JSON-LD block
-- `404.html`: the favicon link and the "Back to the cover" link
+- `404.html`: the favicon link and the "back to the portfolio" link
+- `tools/social-card.html`: the address in the bottom-right corner, then re-render `assets/social-card.png`
 
 After deploying, refresh the cached share preview with LinkedIn's Post Inspector.
 
@@ -52,37 +55,26 @@ After deploying, refresh the cached share preview with LinkedIn's Post Inspector
 
 Bump the `?v=` date on `css/style.css` and `js/main.js` in `index.html` so returning visitors get the new files.
 
-## Content you can add
+## Editing content
 
-- **Resume:** not published yet. Once you have a version that matches the site (target roles, current role, manuscript statuses), save it as `assets/Naishadh_Vytla_Resume.pdf` and link it from the nav, hero links, menu footer, contact list and footer. Keep the PDF in step with the site's manuscript statuses and roles.
-- **Portrait:** save a photo as `assets/portrait.jpg`, put `<img src="assets/portrait.jpg" alt="Portrait of Naishadh Vytla">` inside `.portrait` in Panel 2, and add the class `comic-page--photo` to `.comic-page` so the portrait gets its tall column back.
-- **Paper status:** the stamps and `.paper-meta` lines in Chapter 2 show each manuscript's status. Update them as decisions come in, and update the "Status as of" month at the same time.
-- **Calibo AI Academy:** the timeline and Panel 6 show the role and dates only. Add responsibilities to the `#timeline-now` frame when you want them listed.
-- **Lung histopathology paper:** add a "My part" line (`.paper-role`) when you want to describe your contribution.
-- **Direct message delivery (optional):** create a form endpoint (for example Formspree), confirm it delivers, and put its HTTPS URL in `data-endpoint` on `#signal-form`. Without it, the composer prepares the email and offers your mail app, Gmail, or copy and paste. It never claims a message was sent.
+Everything is in `index.html`. Each role, paper and project is one `<article class="entry">`; copy one and change the text.
+
+- **Paper status:** each paper has a status badge (`status--warn` for preparing, `status--ok` for under review) and a venue. Update them as decisions come in, and update "Statuses are as of" in the Research intro at the same time.
+- **Calibo AI Academy:** the entry shows the role and dates only. Add a `<ul class="points">` with what you do there when you want it listed.
+- **Lung histopathology paper:** add a `<p class="role">` "My part" line when you want to describe your contribution.
+- **Resume:** not linked yet. Once you have a version that matches the site, save it as `assets/Naishadh_Vytla_Resume.pdf` and add a `resume.pdf` link to the `.links` row under the summary.
 - **Phone number:** left off on purpose, since the site is public.
+- **Figures:** the two diagrams under the calibration study are schematics drawn as inline SVG. They are labelled as schematics and are not results.
 
-## Motion system
+## Design notes
 
-The motion follows the motion-design skill's framework: one personality, one signature curve, a small duration palette and a single entrance pattern.
-
-| Constant | Value |
-| --- | --- |
-| Personality | Energetic for 90% of the site; the research chapter borrows Premium (slower, no overshoot) |
-| Signature easing | `cubic-bezier(.16, 1, .3, 1)` (expo-out) for entrances; `cubic-bezier(.3, 0, 1, 1)` (accelerate) for exits |
-| Durations | 100ms hover/press, 180ms standard, 300ms slow; reveals 620ms for chapter heads and 460ms for cards (500/380ms on phones) |
-| Entrance | Elements wait slightly out of register and snap into place while their red and cyan plates converge; each batch staggers from its own first element |
-| "On twos" | Type, stamps, SFX bursts, the web ink-in and the glitch are keyframed pose to pose with `steps(1, end)`, one pose per 83ms. Panels and parallax stay smooth |
-
-Rules the code keeps:
-
-- Content is never hidden waiting for a scroll observer. Below-the-fold elements are offset, never transparent, so the page reads fully at rest.
-- Staggers stay under 500ms; no more than a third of a group moves at once. Exits are about two thirds of their entrance.
-- Parallax only moves background layers, only with a mouse, and stays under 100px.
-- Ambient loops pause off screen and when the tab is hidden. The cover glitch bursts at most three times per visit; "Replay the cover" in the footer resets it.
-- Long chapter jumps from the nav use a diagonal page-turn cut (View Transitions) where the browser supports it.
-- `prefers-reduced-motion` is respected and followed live. The **FX** switch turns animation off or on per visitor; a saved choice only applies under the OS setting it was made with. In calm mode every animation lands on its final frame immediately.
+- **Colour:** every colour is a token at the top of `css/style.css`. The page follows the visitor's OS theme; the toggle (top right and in the footer) overrides it and the choice is remembered.
+- **Type:** Geist for text, Geist Mono for dates, labels and tags.
+- **Section index:** on screens 1180px and wider, a list of sections sits to the left of the column and marks the one being read.
+- **Pose tile:** the small figure beside the name is a skeleton graph, the input the calibration study works with, moving between a few poses. It is decorative, hidden from screen readers, pauses off screen, and holds still when the visitor has reduced motion turned on.
+- **Motion:** one short load-in on the summary. Nothing is hidden waiting for a scroll.
+- **Print:** the page prints in light colours without the toggle, index or tile.
 
 ## Checks
 
-CI runs on every push: `html-validate` (config in `.htmlvalidate.json`), `lychee` for internal links and anchors (external links are reported as warnings), and `tests/smoke.mjs`, which loads the page at 390 and 1440 px with FX on and off. It fails on console errors, failed requests, duplicate ids, unnamed buttons, broken anchors, sideways scrolling, the project-filter race, a broken `?project=` link, the message composer, and serious axe accessibility violations.
+CI runs on every push: `html-validate` (config in `.htmlvalidate.json`), `lychee` for internal links and anchors (external links are reported as warnings), and `tests/smoke.mjs`. The smoke test loads the page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, unnamed controls, broken anchors, sideways scrolling, serious axe accessibility violations, a theme toggle that doesn't switch or persist, a copy button that gives no feedback, and a section index that marks the wrong section.
