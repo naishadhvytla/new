@@ -9,10 +9,9 @@ const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
 
 const browser = await chromium.launch();
 for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-  for (const motion of ['full', 'calm']) {
-    const where = `${vp.width}px FX ${motion}`;
-    const ctx = await browser.newContext({ viewport: vp });
-    await ctx.addInitScript((m) => { try { localStorage.setItem('nv-motion', JSON.stringify({ m, os: 'none' })); } catch (e) {} }, motion);
+  for (const scheme of ['light', 'dark']) {
+    const where = `${vp.width}px ${scheme}`;
+    const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') fail(where, `console error: ${m.text()}`); });
@@ -20,52 +19,50 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     page.on('requestfailed', (r) => { if (r.url().startsWith(BASE)) fail(where, `request failed ${r.url()}`); });
 
     await page.goto(BASE, { waitUntil: 'networkidle' });
-    if ((await page.evaluate(() => document.documentElement.dataset.motion)) !== motion) fail(where, 'motion level not applied');
+    await page.waitForTimeout(900); // let the load-in finish before measuring contrast
 
     const dom = await page.evaluate(() => {
       const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
       const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
       const h1 = [...document.querySelectorAll('h1')];
       const broken = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1)));
-      const unnamed = [...document.querySelectorAll('button')].filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80));
-      return { dupes, h1: h1.length, h1Name: h1[0] && (h1[0].getAttribute('aria-label') || h1[0].textContent.trim()), broken, unnamed, overflow: document.documentElement.scrollWidth > innerWidth };
+      const unnamed = [...document.querySelectorAll('button, a')].filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80));
+      const bg = getComputedStyle(document.body).backgroundColor;
+      return { dupes, h1: h1.length, h1Name: h1[0] && h1[0].textContent.trim(), broken, unnamed, bg, overflow: document.documentElement.scrollWidth > innerWidth };
     });
     if (dom.dupes.length) fail(where, `duplicate ids: ${dom.dupes.join(', ')}`);
     if (dom.h1 !== 1 || !dom.h1Name) fail(where, 'expected exactly one named h1');
     if (dom.broken.length) fail(where, `anchors with no target: ${dom.broken.join(', ')}`);
-    if (dom.unnamed.length) fail(where, `buttons without a name: ${dom.unnamed.join(' | ')}`);
+    if (dom.unnamed.length) fail(where, `controls without a name: ${dom.unnamed.join(' | ')}`);
     if (dom.overflow) fail(where, 'page scrolls sideways');
+    const wantBg = scheme === 'dark' ? 'rgb(10, 10, 10)' : 'rgb(250, 250, 250)';
+    if (dom.bg !== wantBg) fail(where, `page did not follow the ${scheme} OS setting (background ${dom.bg})`);
 
-    // Filter race: two quick clicks must end with every card visible.
-    await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.click('.chip[data-filter="llm"]');
-    await page.click('.chip[data-filter="all"]');
-    await page.waitForTimeout(600);
-    const visible = await page.$$eval('.proj', (cs) => cs.filter((c) => !c.hidden).length);
-    if (visible !== 4) fail(where, `filter race left ${visible} of 4 cards visible`);
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact))
+      .forEach((v) => fail(where, `axe ${v.impact}: ${v.id} (${v.nodes.length} nodes) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' ; ')}`));
 
-    // Project file opens from a deep link and closes cleanly.
-    await page.goto(`${BASE}?project=rag`, { waitUntil: 'networkidle' });
-    if (!(await page.evaluate(() => document.getElementById('modal').open))) fail(where, '?project=rag did not open the file');
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(400);
-    if (await page.evaluate(() => document.getElementById('modal').open)) fail(where, 'Escape did not close the file');
+    // Theme toggle flips the theme and the choice survives a reload.
+    const other = scheme === 'dark' ? 'light' : 'dark';
+    await page.click('.theme-toggle--top');
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== other) fail(where, 'theme toggle did not switch the theme');
+    await page.reload({ waitUntil: 'networkidle' });
+    if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== other) fail(where, 'theme choice was not kept after a reload');
+    const label = await page.getAttribute('.theme-toggle--top', 'aria-label');
+    if (label !== `Switch to ${scheme} theme`) fail(where, `theme toggle label is "${label}"`);
 
-    // Message composer: valid submit shows the draft; Copy message must not throw.
+    // Copy email reports a result either way.
     await page.locator('#contact').scrollIntoViewIfNeeded();
-    await page.fill('#f-name', 'Test Reviewer');
-    await page.fill('#f-email', 'reviewer@example.com');
-    await page.fill('#f-msg', 'Hello, this is a smoke-test message.');
-    await page.click('.btn--submit');
-    await page.waitForSelector('#signal-result:not([hidden])', { timeout: 3000 }).catch(() => fail(where, 'draft panel did not appear'));
-    await page.click('#copy-msg').catch(() => fail(where, 'Copy message not clickable'));
-    await page.waitForTimeout(200);
+    await page.click('#copy-email');
+    await page.waitForFunction(() => document.getElementById('copy-status').textContent.trim().length > 0, null, { timeout: 2000 })
+      .catch(() => fail(where, 'copy email gave no feedback'));
 
-    if (vp.width === 1440 && motion === 'full') {
-      await page.goto(BASE, { waitUntil: 'networkidle' });
-      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-      axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact))
-        .forEach((v) => fail(where, `axe ${v.impact}: ${v.id} (${v.nodes.length} nodes) ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')}`));
+    // The section index marks the section in view (wide screens only).
+    if (vp.width >= 1180) {
+      await page.evaluate(() => document.getElementById('projects').scrollIntoView({ behavior: 'instant', block: 'start' }));
+      await page.waitForTimeout(300);
+      const active = await page.evaluate(() => { const a = document.querySelector('.index a.is-active'); return a && a.hash; });
+      if (active !== '#projects') fail(where, `section index marks ${active} while Projects is in view`);
     }
     await ctx.close();
   }
