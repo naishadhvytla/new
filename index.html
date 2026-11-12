@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261112-1">
+<link rel="stylesheet" href="css/style.css?v=20261112-2">
 <script>
   // Apply a saved theme before first paint; without one the page follows the OS setting.
   (function () {
@@ -94,14 +94,16 @@
 
     <div class="lede">
       <p class="lede-lead">Anyone can train a model. <span class="hl">I work on whether its confidence can be trusted</span>, and on what to do when it can’t.</p>
-      <p>My first-author study, <a href="#paper-calibration">When is calibration measurable?</a>, tests how reliable confidence scores are in 3D skeleton action recognition across four benchmarks. I also built the classifier in <a href="#paper-btfusevit">BTFuseViT</a>, a single ViT-B/16 that reaches 99.17% accuracy on brain MRI, and co-authored papers on <a href="#paper-hgrl-atn">UAV navigation under GPS spoofing</a> and <a href="#paper-lung">uncertainty-aware lung histopathology</a>. Three of the four are under peer review.</p>
-      <p>I also ship small tools people can use: <a href="#project-clarity">Clarity</a>, a live data-analysis web app, and two offline LLM tools, <a href="#project-rag">RAG Document QA</a> and an <a href="#project-screener">AI Resume Screener</a>. I’m in the final year of a B.Tech at KL University and looking for AI/ML Engineer and Forward Deployed Engineer roles.</p>
+      <p>My first-author study, <a href="#paper-calibration">When is calibration measurable?</a>, tests how reliable confidence scores are in 3D skeleton action recognition across four benchmarks. I built the models in two co-authored papers: <a href="#paper-btfusevit">BTFuseViT</a>, a single ViT-B/16 that reaches 99.17% accuracy on brain MRI, and an <a href="#paper-lung">uncertainty-aware lung histopathology classifier</a>. I’m also a co-author on <a href="#paper-hgrl-atn">HGRL-ATN</a>, on UAV navigation under GPS spoofing. Three of the four are under peer review.</p>
+      <p>I also ship tools people can use: <a href="#project-triage">Triage</a>, a credit pre-screening app that auto-declines only when its model is at least 90% sure; <a href="#project-clarity">Clarity</a>, a live data-analysis web app; and two offline LLM tools, <a href="#project-rag">RAG Document QA</a> and an <a href="#project-screener">AI Resume Screener</a>. I’m in the final year of a B.Tech at KL University and looking for AI/ML Engineer and Forward Deployed Engineer roles.</p>
     </div>
 
     <p class="links">
       <a href="https://github.com/naishadhvytla" target="_blank" rel="noopener">github/naishadhvytla<span class="sr-only"> (opens in a new tab)</span></a>
       <span class="slash" aria-hidden="true">/</span>
       <a href="https://www.linkedin.com/in/naishadhvytla" target="_blank" rel="noopener">linkedin/naishadhvytla<span class="sr-only"> (opens in a new tab)</span></a>
+      <span class="slash" aria-hidden="true">/</span>
+      <a href="assets/Naishadh_Vytla_Resume.pdf">resume.pdf</a>
       <span class="slash" aria-hidden="true">/</span>
       <a href="#contact">email</a>
     </p>
@@ -126,6 +128,10 @@
         <span class="when">Jul 2026 – Present</span>
       </div>
       <p class="where"><span class="org">Calibo AI Academy</span></p>
+      <p class="desc">Training as an AI Engineer from the ground up. Coursework so far includes <a href="#project-triage">Triage</a>, a credit pre-screening app that scores personal-loan applications and only acts on its own when the model is at least 90% sure.</p>
+      <ul class="tags">
+        <li>scikit-learn</li><li>Logistic regression</li><li>Model evaluation</li>
+      </ul>
     </article>
 
     <article class="entry" id="exp-intern">
@@ -276,6 +282,7 @@
         <span class="authors">K. K. Eepuri, B. Kondreddy, <b>N. Vytla</b>, Y. Vasimalla, B. S. Vakkalakula</span>
       </p>
       <p class="desc">Lung cancer histopathology classification that reports its own uncertainty, tested on data from a different source than it was trained on.</p>
+      <p class="role"><span class="role-label">My part</span>Built the model, and worked on writing and preparing the manuscript.</p>
       <ul class="tags">
         <li>Uncertainty estimation</li><li>Cross-dataset evaluation</li><li>Histopathology</li>
       </ul>
@@ -286,10 +293,29 @@
   <section class="sec" id="projects" aria-labelledby="h-projects">
     <div class="sec-head">
       <h2 id="h-projects">Selected Projects</h2>
-      <span class="sec-label">04 entries</span>
+      <span class="sec-label">05 entries</span>
     </div>
 
     <h3 class="group"><span class="group-n">01</span><span class="slash" aria-hidden="true">/</span>Applications</h3>
+
+    <article class="entry" id="project-triage">
+      <div class="entry-head">
+        <h4>Triage <span class="tagline">Credit pre-screening for personal loans</span></h4>
+        <span class="entry-links"><a href="https://triagecreditscreener.netlify.app/" target="_blank" rel="noopener">live <span aria-hidden="true">↗</span><span class="sr-only"> site for Triage (opens in a new tab)</span></a></span>
+      </div>
+      <p class="meta">
+        <span class="status status--ok"><i aria-hidden="true"></i>live</span>
+        <span class="flow">score → triage → keep the record</span>
+      </p>
+      <p class="desc">Takes clear-cut personal-loan declines out of the manual queue, so credit analysts spend their time on applications that need judgement. A scikit-learn logistic regression, exported to run in the browser, scores each application. Triage auto-declines only when the model is at least 90% sure and the applicant has a bureau score; everything else goes to an analyst, and it never approves on its own. Coursework for Calibo AI Academy, trained on simulated bank data.</p>
+      <ul class="results">
+        <li><b>3.1%</b> of automatic declines were wrong on 2,400 held-out applications, inside the bank’s 5% limit</li>
+        <li><b>14.7%</b> of applications taken off the manual queue</li>
+      </ul>
+      <ul class="tags">
+        <li>scikit-learn</li><li>Logistic regression</li><li>JavaScript</li><li>Supabase</li><li>Netlify</li>
+      </ul>
+    </article>
 
     <article class="entry" id="project-clarity">
       <div class="entry-head">
@@ -466,6 +492,6 @@
   </footer>
 </main>
 
-<script src="js/main.js?v=20261112-1"></script>
+<script src="js/main.js?v=20261112-2"></script>
 </body>
 </html>

@@ -11,7 +11,8 @@ index.html                 All content and markup
 css/style.css              Colour tokens (light and dark), layout, components
 js/main.js                 Theme toggle, section index, copy email, pose tile
 404.html                   Page GitHub Pages serves for missing paths
-assets/                    favicon.svg, favicon-48.png, apple-touch-icon.png, social-card.png
+assets/                    Icons, social-card.png and Naishadh_Vytla_Resume.pdf
+resume/resume.tex          LaTeX source for the résumé PDF
 tools/social-card.html     Source for assets/social-card.png (render at 1200×630 and screenshot)
 tests/smoke.mjs            CI-only Playwright smoke test (not needed to run the site)
 .github/workflows/check.yml  HTML validation, link check and smoke test on every push
@@ -22,7 +23,7 @@ tests/smoke.mjs            CI-only Playwright smoke test (not needed to run the 
 | About | `#about` | Name, current role, a three-paragraph summary that links to the work, and three headline figures |
 | Work & Experience | `#experience` | Calibo AI Academy and the Smart Swift Innovations internship |
 | Research | `#research` | Four manuscripts with status, venue, authors, "My part" lines and results |
-| Selected Projects | `#projects` | Clarity, RAG Document QA, AI Resume Screener, generative-model experiments |
+| Selected Projects | `#projects` | Triage, Clarity, RAG Document QA, AI Resume Screener, generative-model experiments |
 | Technical Stack | `#stack` | Six skill groups |
 | Education | `#education` | Degree, CGPA, coursework |
 | Recognition | `#recognition` | Hackathon, scholarship and certifications |
@@ -60,11 +61,23 @@ Bump the `?v=` date on `css/style.css` and `js/main.js` in `index.html` so retur
 Everything is in `index.html`. Each role, paper and project is one `<article class="entry">`; copy one and change the text.
 
 - **Paper status:** each paper has a status badge (`status--warn` for preparing, `status--ok` for under review) and a venue. Update them as decisions come in, and update "Statuses are as of" in the Research intro at the same time.
-- **Calibo AI Academy:** the entry shows the role and dates only. Add a `<ul class="points">` with what you do there when you want it listed.
-- **Lung histopathology paper:** add a `<p class="role">` "My part" line when you want to describe your contribution.
-- **Resume:** not linked yet. Once you have a version that matches the site, save it as `assets/Naishadh_Vytla_Resume.pdf` and add a `resume.pdf` link to the `.links` row under the summary.
-- **Phone number:** left off on purpose, since the site is public.
+- **Calibo AI Academy:** the entry has one line on the training and links to Triage. Add a `<ul class="points">` as the programme goes on.
+- **Phone number:** left off the site and the public résumé on purpose, since both are public.
 - **Figures:** the two diagrams under the calibration study are schematics drawn as inline SVG. They are labelled as schematics and are not results.
+
+## Résumé
+
+`assets/Naishadh_Vytla_Resume.pdf` is linked as `resume.pdf` under the summary. It is built from `resume/resume.tex`, which you can also open in Overleaf.
+
+```bash
+cd resume
+pdflatex resume.tex && pdflatex resume.tex
+cp resume.pdf ../assets/Naishadh_Vytla_Resume.pdf
+```
+
+- **Phone number:** the public PDF has none. For a copy to send with applications, build with `pdflatex "\def\phone{+91 00000 00000}\input{resume}"` and keep that file out of the repository.
+- **Logo:** none by default. To add one, save the image next to `resume.tex` and set `\logofile` as described at the top of the file.
+- **Keep it in step:** when a paper's status or a role changes, update both `index.html` and `resume.tex`, then rebuild.
 
 ## Design notes
 

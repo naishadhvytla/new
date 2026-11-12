@@ -35,6 +35,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     if (dom.broken.length) fail(where, `anchors with no target: ${dom.broken.join(', ')}`);
     if (dom.unnamed.length) fail(where, `controls without a name: ${dom.unnamed.join(' | ')}`);
     if (dom.overflow) fail(where, 'page scrolls sideways');
+    // Links to files in this site (the résumé PDF) must resolve.
+    const local = await page.$$eval('a[href]', (as) => [...new Set(as.map((a) => a.getAttribute('href')).filter((h) => !/^(#|https?:|mailto:)/.test(h)))]);
+    for (const href of local) {
+      const res = await page.request.get(new URL(href, BASE).href);
+      if (!res.ok()) fail(where, `link ${href} returned HTTP ${res.status()}`);
+    }
     const wantBg = scheme === 'dark' ? 'rgb(10, 10, 10)' : 'rgb(250, 250, 250)';
     if (dom.bg !== wantBg) fail(where, `page did not follow the ${scheme} OS setting (background ${dom.bg})`);
 
