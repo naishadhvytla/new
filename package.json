@@ -1,0 +1,11 @@
+{
+  "name": "naishadh-portfolio",
+  "private": true,
+  "description": "Naishadh Vytla's portfolio site and its Netlify function.",
+  "scripts": {
+    "knowledge": "node tools/build-knowledge.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0"
+  }
+}
