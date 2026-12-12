@@ -1,4 +1,4 @@
-/* Naishadh Vytla portfolio: theme toggle and the hero wireframe illustration. */
+/* Naishadh Vytla portfolio: theme toggle, the hero wireframe illustration, and the "Ask about my work" assistant. */
 (() => {
   'use strict';
 
@@ -152,5 +152,105 @@
     }
     readColors(); resize();
     if (calmMQ.matches) still(); else { draw(0); schedule(); }
+  });
+
+  /* ---------- Ask about my work ----------
+     Sends a question or a job description to /api/ask (a Netlify function) and shows the streamed answer.
+     The answer is rendered from a small, escaped subset of markdown; links are kept only when they point at this site. */
+  safe('assistant', () => {
+    const section = $('#ask');
+    const form = $('#ask-form');
+    if (!section || !form || !window.fetch || !window.ReadableStream) return;
+    const input = $('#ask-input'), label = $('#ask-label'), send = $('#ask-send'), sendLabel = $('#ask-send-label');
+    const examples = $('#ask-examples'), answer = $('#ask-answer');
+    const modes = {
+      ask: { label: 'Your question', placeholder: 'What did he do on BTFuseViT?', max: 500, rows: 2, button: 'Ask' },
+      fit: { label: 'Job description', placeholder: 'Paste the job description here.', max: 6000, rows: 8, button: 'Check fit' },
+    };
+    let mode = 'ask', busy = false;
+    section.hidden = false;
+    $$('[data-ask-link]').forEach((a) => { a.hidden = false; });
+
+    $$('[data-ask-mode]').forEach((btn) => btn.addEventListener('click', () => {
+      mode = btn.dataset.askMode;
+      $$('[data-ask-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const m = modes[mode];
+      label.textContent = m.label; input.placeholder = m.placeholder; input.maxLength = m.max; input.rows = m.rows;
+      sendLabel.textContent = m.button; examples.hidden = mode !== 'ask';
+      input.focus();
+    }));
+    $$('.ask-chip', examples).forEach((chip) => chip.addEventListener('click', () => {
+      input.value = chip.textContent; form.requestSubmit();
+    }));
+
+    const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = (t) => t.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+    const SITE = 'https://naishadh.tech';
+    function inline(t) {
+      return esc(t)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, text, url) => {
+          url = url.replace(/&amp;/g, '&');
+          if (!url.startsWith(SITE + '/')) return text;
+          return `<a href="${esc(url.slice(SITE.length))}">${text}</a>`;
+        })
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    }
+    const BULLET = /^\s*[-*] /;
+    function render(text) {
+      return text.trim().split(/\n{2,}/).map((block) => {
+        const out = [];
+        let list = [];
+        const flush = () => { if (list.length) out.push(`<ul>${list.map((l) => `<li>${inline(l)}</li>`).join('')}</ul>`); list = []; };
+        block.split('\n').filter((l) => l.trim()).forEach((l) => {
+          if (BULLET.test(l)) list.push(l.replace(BULLET, ''));
+          else { flush(); out.push(`<p>${inline(l)}</p>`); }
+        });
+        flush();
+        return out.join('');
+      }).join('');
+    }
+    const show = (html, isBusy) => {
+      answer.hidden = false;
+      answer.setAttribute('aria-busy', String(isBusy));
+      answer.innerHTML = html;
+    };
+    const emailLine = 'You can also email <a href="mailto:vytlanaishadh2@gmail.com">vytlanaishadh2@gmail.com</a>.';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (busy) return;
+      if (!text) { input.focus(); return; }
+      busy = true; send.disabled = true;
+      show(`<p class="ask-status">${mode === 'ask' ? 'Reading the site' : 'Comparing with the site'}</p>`, true);
+      let received = '';
+      try {
+        const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, text }) });
+        if (!res.ok) {
+          let message = res.status === 404 ? 'The assistant isn’t available on this copy of the site.'
+            : res.status === 429 ? 'That’s a lot of questions at once. Try again in a minute.' : 'Something went wrong. Try again shortly.';
+          try { const body = await res.json(); if (body && body.error && res.status !== 404) message = body.error; } catch (err) { /* not JSON */ }
+          show(`<p class="ask-error">${esc(message)} ${emailLine}</p>`, false);
+          return;
+        }
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let frame = 0; // at most one repaint per frame while text streams in
+        const paint = () => { frame = 0; show(render(received), true); };
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          received += decoder.decode(value, { stream: true });
+          if (!frame) frame = requestAnimationFrame(paint);
+        }
+        received += decoder.decode();
+        cancelAnimationFrame(frame); // a repaint still queued would overwrite the finished answer
+        show(render(received) + '<p class="ask-status">Answered by Claude Sonnet 5.5 from this site’s pages.</p>', false);
+      } catch (err) {
+        show(`<p class="ask-error">Couldn’t reach the assistant. ${emailLine}</p>`, false);
+      } finally {
+        busy = false; send.disabled = false;
+      }
+    });
   });
 })();

@@ -14,6 +14,15 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install the function's dependencies
+        run: npm ci
+
+      - name: Assistant content matches the pages
+        run: node tools/build-knowledge.mjs --check
+
+      - name: Function request checks
+        run: node tests/function.mjs
+
       - name: Validate HTML
         run: npx --yes html-validate@9.4.1 index.html 404.html online/index.html research/index.html research/*/index.html
 
