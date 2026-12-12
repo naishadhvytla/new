@@ -81,7 +81,7 @@ cp resume.pdf ../assets/Naishadh_Vytla_Resume.pdf
 
 ## Design notes
 
-- **Colour:** every colour is a token at the top of `css/style.css`. The page follows the visitor's OS theme; the toggle (top right and in the footer) overrides it and the choice is remembered.
+- **Colour:** every colour is a token at the top of `css/style.css`. The page follows the visitor's OS theme; the toggle in the footer overrides it and the choice is remembered.
 - **Type:** Geist for text, Geist Mono for dates, labels and tags.
 - **Section index:** on screens 1180px and wider, a list of sections sits to the left of the column and marks the one being read.
 - **Pose tile:** the small figure beside the name is a skeleton graph, the input the calibration study works with, moving between a few poses. It is decorative, hidden from screen readers, pauses off screen, and holds still when the visitor has reduced motion turned on.

@@ -257,10 +257,6 @@ h2 { color: var(--fg-strong); font: 600 1.25rem/1.4 var(--sans); letter-spacing:
   border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; transition: color .18s ease;
 }
 .theme-toggle:hover { color: var(--fg-strong); }
-.theme-toggle--top {
-  position: absolute; z-index: 5; margin: 0;
-  top: calc(20px + env(safe-area-inset-top, 0px)); right: max(20px, env(safe-area-inset-right, 0px));
-}
 .no-js .theme-toggle { display: none; }
 /* Show the icon for the theme the button switches to */
 .icon-sun { display: none; }
