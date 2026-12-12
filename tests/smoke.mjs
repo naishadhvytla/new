@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8080/';
-const PAGES = ['', 'research/', 'research/calibration/', 'research/btfusevit/', 'research/lung-histopathology/', 'research/hgrl-atn/', 'online/', '404.html'];
+const PAGES = ['', 'research/', 'research/calibration/', 'research/btfusevit/', 'research/lung-histopathology/', 'research/hgrl-atn/', 'notes/calibration-floor/', 'online/', '404.html'];
 const failures = [];
 const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
 const checkedLinks = new Map();
@@ -18,7 +18,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     const page = await ctx.newPage();
     let where = '';
     let expectApiError = false; // set while the test deliberately makes /api/ask fail
-    const isExpected = (text) => expectApiError && /api\/ask|status of 503/.test(text);
+    const isExpected = (text) => expectApiError && /api\/ask|status of (503|429)/.test(text);
     page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error' && !isExpected(m.text() + (m.location()?.url || ''))) fail(where, `console error: ${m.text()}`); });
     page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400 && !isExpected(r.url())) fail(where, `HTTP ${r.status()} ${r.url()}`); });
@@ -105,6 +105,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.fill('#ask-input', 'Senior ML engineer, PyTorch, RAG.');
     await page.click('#ask-send');
     await page.waitForSelector('#ask-answer .ask-error', { timeout: 5000 }).catch(() => fail(where, 'assistant error not shown'));
+    await page.waitForTimeout(100);
+    // Netlify's own rate limiter answers 429 with no JSON body; the page must say what happened.
+    await page.unroute('**/api/ask');
+    await page.route('**/api/ask', (route) => route.fulfill({ status: 429, contentType: 'text/html', body: '<html><body>Too Many Requests</body></html>' }));
+    await page.click('#ask-send');
+    await page.waitForFunction(() => /your network/.test(document.querySelector('#ask-answer .ask-error')?.textContent || ''), null, { timeout: 5000 })
+      .catch(async () => fail(where, `rate-limit message unclear: ${await page.textContent('#ask-answer')}`));
     await page.waitForTimeout(100);
     expectApiError = false;
     await page.unroute('**/api/ask');
