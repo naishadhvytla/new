@@ -1,184 +1,156 @@
-/* Naishadh Vytla portfolio: theme toggle, section index, copy email, and the pose tile. */
+/* Naishadh Vytla portfolio: theme toggle and the hero wireframe illustration. */
 (() => {
   'use strict';
 
   const root = document.documentElement;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
   const calmMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const onMQ = (mq, fn) => (mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener && mq.addListener(fn));
   // One failing block must not take the rest of the page down with it.
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error(`[${name}]`, e); } };
 
-  /* ---------- Theme ---------- */
-  const currentTheme = () => root.dataset.theme || (darkMQ.matches ? 'dark' : 'light');
+  /* ---------- Theme (light by default; a choice is remembered) ---------- */
   const themeListeners = [];
+  const isDark = () => root.dataset.theme === 'dark';
   function syncTheme() {
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    $$('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', `Switch to ${next} theme`));
-    // An explicit choice overrides both OS-keyed theme-color tags.
-    if (root.dataset.theme) $$('meta[name="theme-color"]').forEach((m) => { m.content = root.dataset.theme === 'dark' ? '#0a0a0a' : '#fafafa'; });
+    $$('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme'));
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = isDark() ? '#0a0a0a' : '#ffffff';
     themeListeners.forEach((fn) => fn());
   }
   safe('theme', () => {
     $$('[data-theme-toggle]').forEach((btn) => btn.addEventListener('click', () => {
-      const next = currentTheme() === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try { localStorage.setItem('nv-theme', next); } catch (e) { /* storage blocked */ }
+      if (isDark()) delete root.dataset.theme; else root.dataset.theme = 'dark';
+      try { localStorage.setItem('nv-theme', isDark() ? 'dark' : 'light'); } catch (e) { /* storage blocked */ }
       syncTheme();
     }));
-    onMQ(darkMQ, syncTheme);
     syncTheme();
   });
 
-  /* ---------- Section index: mark the section being read ---------- */
-  safe('index', () => {
-    const links = $$('.index a');
-    if (!links.length || !('IntersectionObserver' in window)) return;
-    const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
-    const setActive = (id) => links.forEach((a) => {
-      const on = a === byId.get(id);
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
-    }, { rootMargin: '-15% 0px -75% 0px' });
-    byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
-    setActive('about');
-  });
-
-  /* ---------- Copy email ---------- */
-  safe('copy', () => {
-    const btn = $('#copy-email'), addr = $('#email'), status = $('#copy-status');
-    if (!btn || !addr) return;
-    let t = 0;
-    const selectAddr = () => {
-      const range = document.createRange();
-      range.selectNodeContents(addr);
-      const sel = window.getSelection();
-      sel.removeAllRanges(); sel.addRange(range);
-    };
-    const report = (ok) => {
-      status.textContent = ok ? 'Copied.' : 'Selected. Press Ctrl+C or Cmd+C to copy.';
-      clearTimeout(t);
-      t = setTimeout(() => { status.textContent = ''; }, 3000);
-    };
-    btn.addEventListener('click', () => {
-      const text = addr.textContent.trim();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => report(true), () => { selectAddr(); report(false); });
-      } else { selectAddr(); report(false); }
-    });
-  });
-
-  /* ---------- Pose tile ----------
-     A small skeleton graph, the input my calibration study works with, moving between a few poses.
-     Decorative: it is hidden from assistive tech and holds still under reduced motion. */
-  safe('pose', () => {
-    const canvas = $('#pose'), label = $('#pose-label');
+  /* ---------- Hero illustration ----------
+     A wireframe surface drawn on a canvas. Each tab reshapes it; nothing here is data. */
+  safe('illustration', () => {
+    const canvas = $('#illo');
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext('2d');
+    const tabs = $$('.illo-tab');
+    const label = $('#illo-name');
+    const caption = $('#illo-caption');
 
-    // Joints in figure units (x right, y down), origin near the pelvis.
-    const J = ['head', 'neck', 'chest', 'spine', 'pelvis',
-      'lSho', 'lElb', 'lWri', 'lHan', 'rSho', 'rElb', 'rWri', 'rHan',
-      'lHip', 'lKne', 'lAnk', 'lFoo', 'rHip', 'rKne', 'rAnk', 'rFoo'];
-    const STAND = {
-      head: [0, -.76], neck: [0, -.6], chest: [0, -.44], spine: [0, -.21], pelvis: [0, .02],
-      lSho: [-.23, -.56], lElb: [-.3, -.3], lWri: [-.33, -.06], lHan: [-.34, .03],
-      rSho: [.23, -.56], rElb: [.3, -.3], rWri: [.33, -.06], rHan: [.34, .03],
-      lHip: [-.12, .04], lKne: [-.15, .41], lAnk: [-.16, .77], lFoo: [-.24, .82],
-      rHip: [.12, .04], rKne: [.15, .41], rAnk: [.16, .77], rFoo: [.24, .82],
+    const g = (x, z, cx, cz, s, h) => h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * s * s));
+    const SHAPES = {
+      // Calibrate: a broad ridge of confidence with a lower shoulder
+      calibrate: (x, z, t) => g(x, z, -.1, -.15, .32, 1) + g(x, z, .45, .25, .22, .55) + g(x, z, -.55, .4, .2, .35)
+        + .1 * Math.sin(3.2 * x + t) * Math.cos(2.6 * z - t * .7),
+      // Retrieve: separate clusters, like documents grouped in an embedding space
+      retrieve: (x, z, t) => g(x, z, -.45, -.3, .17, .85) + g(x, z, .35, -.4, .15, .7) + g(x, z, .1, .35, .2, .95) + g(x, z, -.5, .45, .14, .5)
+        + .08 * Math.sin(4 * z + t * .8) * Math.cos(3 * x + t * .5),
+      // Triage: a plateau that rises sharply past a threshold
+      triage: (x, z, t) => .9 / (1 + Math.exp(-9 * (x + .15 * Math.sin(2.2 * z + t * .4)))) - .15
+        + g(x, z, .55, -.2, .18, .3) + .06 * Math.sin(5 * z - t) * Math.cos(2 * x),
     };
-    const POSES = [
-      { name: 'stand', d: {} },
-      { name: 'wave', d: { rElb: [.38, -.66], rWri: [.36, -.9], rHan: [.37, -.98], head: [.02, -.76] } },
-      { name: 'point', d: { rElb: [.44, -.54], rWri: [.68, -.52], rHan: [.77, -.52], lElb: [-.25, -.3] } },
-      { name: 'cheer', d: { rElb: [.36, -.74], rWri: [.31, -.92], rHan: [.3, -.99], lElb: [-.36, -.74], lWri: [-.31, -.92], lHan: [-.3, -.99], head: [0, -.78] } },
-      { name: 'squat', d: {
-        head: [0, -.5], neck: [0, -.34], chest: [0, -.2], spine: [0, .02], pelvis: [0, .24],
-        lSho: [-.23, -.3], lElb: [-.36, -.2], lWri: [-.48, -.3], lHan: [-.54, -.34],
-        rSho: [.23, -.3], rElb: [.36, -.2], rWri: [.48, -.3], rHan: [.54, -.34],
-        lHip: [-.12, .26], lKne: [-.3, .5], rHip: [.12, .26], rKne: [.3, .5],
-      } },
-    ];
-    const EDGES = [['head', 'neck'], ['neck', 'chest'], ['chest', 'spine'], ['spine', 'pelvis'],
-      ['neck', 'lSho'], ['lSho', 'lElb'], ['lElb', 'lWri'], ['lWri', 'lHan'],
-      ['neck', 'rSho'], ['rSho', 'rElb'], ['rElb', 'rWri'], ['rWri', 'rHan'],
-      ['pelvis', 'lHip'], ['lHip', 'lKne'], ['lKne', 'lAnk'], ['lAnk', 'lFoo'],
-      ['pelvis', 'rHip'], ['rHip', 'rKne'], ['rKne', 'rAnk'], ['rAnk', 'rFoo']];
-    const pose = (i) => Object.assign({}, STAND, POSES[i].d);
+    const N = 46;
+    let current = 'calibrate', from = 'calibrate', mix = 1, mixStart = 0;
+    let colors = {}, W = 534, H = 356, dpr = 1, raf = 0, visible = true, t0 = performance.now();
 
-    const HOLD = 2600, MOVE = 900;
-    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    let colors = {}, size = 96, dpr = 1;
     function readColors() {
       const s = getComputedStyle(root);
-      colors = { edge: s.getPropertyValue('--muted').trim(), joint: s.getPropertyValue('--fg-strong').trim(), accent: s.getPropertyValue('--accent').trim(), floor: s.getPropertyValue('--line').trim() };
+      colors.fg = s.getPropertyValue('--fg').trim() || '#111';
     }
     function resize() {
-      size = canvas.clientWidth || 96;
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
-      canvas.width = canvas.height = Math.round(size * dpr);
+      const r = canvas.getBoundingClientRect();
+      W = Math.max(200, r.width); H = Math.max(140, r.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    function height(x, z, t) {
+      const a = SHAPES[from](x, z, t), b = SHAPES[current](x, z, t);
+      const k = mix < 1 ? (1 - Math.cos(Math.PI * mix)) / 2 : 1;
+      return a + (b - a) * k;
     }
 
-    function draw(from, to, k, time) {
-      const u = size / 2.02, cx = size / 2, cy = size * .545;
-      const P = {};
-      J.forEach((j, i) => {
-        const a = from[j], b = to[j];
-        let x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k;
-        // a little life: slow sway through the upper body
-        const lift = Math.max(0, -y);
-        x += Math.sin(time / 900 + i * .7) * .012 * lift;
-        P[j] = [cx + x * u, cy + y * u];
-      });
+    function draw(time) {
+      const t = time / 1600;
+      // a quarter-turn view of the grid, looking down at it
+      const yaw = -.785 + .14 * Math.sin(time / 9000);
+      const pitch = .46;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const scale = Math.min(W / 2.7, H / 1.95);
+      const base = H * .62;
+      const proj = new Array(N * N);
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const x = (i / (N - 1)) * 2 - 1, z = (j / (N - 1)) * 2 - 1;
+          const y = height(x, z, t) * .82;
+          const rx = x * cy - z * sy, rz = x * sy + z * cy;
+          const up = y * cp + rz * sp;          // farther and higher points sit higher on screen
+          const depth = rz * cp - y * sp;       // positive is farther from the viewer
+          const persp = 3.6 / (3.6 + depth);
+          proj[i * N + j] = [W / 2 + rx * scale * persp, base - up * scale * persp, depth];
+        }
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, size, size);
-      ctx.lineCap = 'round';
-
-      ctx.strokeStyle = colors.floor; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(size * .2, cy + .86 * u); ctx.lineTo(size * .8, cy + .86 * u); ctx.stroke();
-
-      ctx.strokeStyle = colors.edge; ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      EDGES.forEach(([a, b]) => { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); });
-      ctx.stroke();
-
-      J.forEach((j) => {
-        const [x, y] = P[j];
-        const tip = j === 'rHan';
-        ctx.fillStyle = tip ? colors.accent : colors.joint;
-        ctx.beginPath(); ctx.arc(x, y, j === 'head' ? u * .09 : tip ? 2.5 : 1.6, 0, Math.PI * 2); ctx.fill();
-      });
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = colors.fg;
+      ctx.lineWidth = .7;
+      const seg = (a, b) => {
+        const d = (a[2] + b[2]) / 2; // nearer lines are darker
+        ctx.globalAlpha = Math.max(.1, Math.min(.9, .5 - d * .3));
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      };
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const p = proj[i * N + j];
+          if (i < N - 1) seg(p, proj[(i + 1) * N + j]);
+          if (j < N - 1) seg(p, proj[i * N + j + 1]);
+        }
+      }
+      ctx.globalAlpha = 1;
     }
 
-    let idx = 0, next = 1, phaseStart = 0, moving = false, raf = 0, visible = true;
     function frame(now) {
       raf = 0;
-      if (!phaseStart) phaseStart = now;
-      const el = now - phaseStart;
-      let k = 0;
-      if (moving) {
-        k = ease(Math.min(1, el / MOVE));
-        if (el >= MOVE) { idx = next; next = (idx + 1) % POSES.length; moving = false; phaseStart = now; k = 0; label.textContent = `pose::${POSES[idx].name}`; }
-      } else if (el >= HOLD) { moving = true; phaseStart = now; }
-      draw(pose(idx), pose(moving ? next : idx), k, now);
+      if (mix < 1) mix = Math.min(1, (now - mixStart) / 700);
+      draw(now - t0);
       schedule();
     }
-    function schedule() { if (!raf && visible && !document.hidden && !calmMQ.matches) raf = requestAnimationFrame(frame); }
-    function still() { cancelAnimationFrame(raf); raf = 0; idx = 0; moving = false; phaseStart = 0; label.textContent = 'pose::stand'; draw(pose(0), pose(0), 0, 0); }
-    function restart() { readColors(); resize(); if (calmMQ.matches) still(); else { draw(pose(idx), pose(idx), 0, performance.now()); schedule(); } }
+    function schedule() {
+      if (raf || !visible || document.hidden) return;
+      if (calmMQ.matches && mix >= 1) return;
+      raf = requestAnimationFrame(frame);
+    }
+    function still() { cancelAnimationFrame(raf); raf = 0; mix = 1; draw(0); }
 
-    themeListeners.push(() => { readColors(); if (calmMQ.matches || !raf) draw(pose(idx), pose(moving ? next : idx), 0, 0); });
-    onMQ(calmMQ, restart);
-    window.addEventListener('resize', restart);
+    function select(btn, animate) {
+      const key = btn.dataset.shape;
+      if (!SHAPES[key] || key === current) return;
+      tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      from = current; current = key;
+      mix = animate && !calmMQ.matches ? 0 : 1; mixStart = performance.now();
+      label.textContent = btn.dataset.label;
+      caption.textContent = btn.dataset.caption;
+      if (calmMQ.matches) still(); else schedule();
+    }
+    tabs.forEach((btn) => btn.addEventListener('click', () => select(btn, true)));
+
+    // "What is this?" popover next to the label
+    const info = $('.illo-info'), pop = $('#illo-pop');
+    if (info && pop) {
+      const close = () => { pop.hidden = true; info.setAttribute('aria-expanded', 'false'); };
+      info.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; info.setAttribute('aria-expanded', String(!pop.hidden)); });
+      document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { close(); info.focus(); } });
+    }
+
+    themeListeners.push(() => { readColors(); draw(performance.now() - t0); });
+    onMQ(calmMQ, () => (calmMQ.matches ? still() : schedule()));
+    window.addEventListener('resize', () => { resize(); draw(performance.now() - t0); });
     document.addEventListener('visibilitychange', schedule);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; schedule(); }).observe(canvas);
     }
-    restart();
+    readColors(); resize();
+    if (calmMQ.matches) still(); else { draw(0); schedule(); }
   });
 })();
