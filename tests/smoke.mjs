@@ -50,11 +50,11 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
 
     // Theme toggle flips the theme and the choice survives a reload.
     const other = scheme === 'dark' ? 'light' : 'dark';
-    await page.click('.theme-toggle--top');
+    await page.click('.foot .theme-toggle');
     if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== other) fail(where, 'theme toggle did not switch the theme');
     await page.reload({ waitUntil: 'networkidle' });
     if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== other) fail(where, 'theme choice was not kept after a reload');
-    const label = await page.getAttribute('.theme-toggle--top', 'aria-label');
+    const label = await page.getAttribute('.foot .theme-toggle', 'aria-label');
     if (label !== `Switch to ${scheme} theme`) fail(where, `theme toggle label is "${label}"`);
 
     // Copy email reports a result either way.
