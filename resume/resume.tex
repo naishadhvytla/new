@@ -26,7 +26,7 @@
 \setlength{\tabcolsep}{4pt}
 \emergencystretch=3em
 
-\titleformat{\section}{\large\scshape\raggedright}{}{0em}{}[\vspace{-0.35ex}\titlerule]
+\titleformat{\section}{\needspace{8\baselineskip}\large\scshape\raggedright}{}{0em}{}[\vspace{-0.35ex}\titlerule]
 \titlespacing*{\section}{0pt}{1.6ex}{0.9ex}
 
 \setlist[itemize,1]{label=\textbullet,leftmargin=1.1em,itemsep=0.45ex,topsep=0.2ex,parsep=0pt,partopsep=0pt}
@@ -54,6 +54,7 @@
 \begin{minipage}[t]{0.32\textwidth}\vspace{0pt}\raggedleft
   \ifx\phone\empty\else\phone\\\fi
   \lnk{mailto:vytlanaishadh2@gmail.com}{vytlanaishadh2@gmail.com}\\
+  Portfolio: \lnk{https://naishadh.tech}{naishadh.tech}\\
   \lnk{https://www.linkedin.com/in/naishadhvytla}{linkedin.com/in/naishadhvytla}\\
   \lnk{https://github.com/naishadhvytla}{github.com/naishadhvytla}
 \end{minipage}
@@ -94,27 +95,28 @@
 \section{Research and Publications}
 \begin{itemize}
   \entry{When is Calibration Measurable? A Sample-Size-Controlled Study of Confidence Reliability in 3D Skeleton Action Recognition}{}
-  \sub{In preparation for IEEE Access}{First author}
+  \sub{Under peer review, IEEE Access}{First author}
   \begin{itemize}
-    \item Measured how reliable \textbf{ST-GCN} confidence is on MSR Action3D, MSR DailyActivity3D and NTU RGB+D 60/120 (320 to 114K sequences) with \textbf{ECE}, Brier score, NLL, reliability diagrams and bootstrap confidence intervals
-    \item Compared temperature scaling, vector scaling, label smoothing, focal loss, MC dropout and multi-stream ensembling; a \textbf{null-model simulation} separates real miscalibration from ECE estimator bias at small test sizes
-    \item Built a resumable Colab pipeline with a logit store, topology gates and \textbf{39 unit tests}
+    \item Tested each experiment against a \textbf{matched null} (a perfectly calibrated model with the same confidences): only \textbf{14 of 240} ST-GCN experiments on MSR-Action3D, MSR-DailyActivity3D and UTKinect-Action3D are separable from it after Holm correction
+    \item Measured statistical power: one small test set detects only calibration errors of about \textbf{0.15}, against \textbf{0.01} on the 16,487-clip NTU RGB+D 60 test set; on a training-size ladder, ST-GCN's excess ECE falls from 0.106 to 0.021
+    \item Compared ST-GCN, 2s-AGCN and CTR-GCN graph layers over six seeds and post-hoc fixes on Brier score and NLL; released code that regenerates every number (\lnk{https://github.com/naishadhvytla/har3d-calibration}{Github})
   \end{itemize}
   \entry{BTFuseViT: A Vision Transformer with Multi-Dataset Fusion and Phased Transfer Learning for Multi-Class Brain Tumor Classification}{}
   \sub{Under peer review, BMC Medical Imaging}{Second author}
   \begin{itemize}
-    \item Developed the \textbf{ViT-B/16} classifier (384$\times$384) on three fused brain MRI datasets with phased transfer learning: \textbf{99.17\% accuracy}, \textbf{0.9995 macro AUC}, and 98.67\% on the BRISC 2025 holdout
-    \item Outperformed a 10-model ensemble (97.83\%) with about one-fifth of the parameters (86.6M against about 450M); benchmarked EVA-02, Swin and SigLIP backbones and added \textbf{Grad-CAM++} explanations
+    \item Developed the \textbf{ViT-B/16} classifier (384$\times$384, 86.6M parameters) for four-class brain MRI, trained on de-duplicated Nickparvar, BRISC 2025 and TCGA LGG data with White Stripe normalization and three-phase fine-tuning
+    \item An all-pairs \textbf{duplicate audit} found near-copies of 73.7\% of the Nickparvar test images in training; with leakage removed the model reached \textbf{95.19\% accuracy} (95\% CI 94.03--96.13\%), \textbf{97.50\%} on BRISC 2025 and 0.9903 macro AUC
+    \item Benchmarked EVA-02, Swin and SigLIP backbones before the final architecture and added \textbf{Grad-CAM++} explanations
   \end{itemize}
   \entry{Uncertainty-Aware Lung Cancer Histopathology Classification Under Cross-Dataset Distribution Shift}{}
   \sub{Under peer review, Discover Applied Sciences}{Co-author}
   \begin{itemize}
-    \item \textbf{Built the model}, which reports its own uncertainty and is tested on data from a different source than it was trained on; worked on writing and preparing the manuscript
+    \item \textbf{Built the model}, an EfficientNet-B0 trained on LC25000 and tested without adaptation on LungHist700: accuracy falls from \textbf{99.47\%} to \textbf{42.55\%}, and MC dropout leaves it at 42.84\% despite near-perfect source calibration; worked on writing and preparing the manuscript
   \end{itemize}
   \entry{HGRL-ATN: A Hierarchical Graph Reinforcement Learning Framework for Trustworthy UAV Navigation under GPS Spoofing Attacks}{}
   \sub{Under peer review, Scientific Reports}{Co-author}
   \begin{itemize}
-    \item Hierarchical graph reinforcement learning with trust estimation (spoofing-detection \textbf{F1 0.965}); prepared the manuscript across three journal templates
+    \item Graph-attention sensor fusion, per-sensor trust estimation and hierarchical RL: \textbf{97.0\%} detection accuracy, \textbf{F1 0.965} and \textbf{94.8\%} navigation success against 82.3--90.4\% for baselines; prepared the manuscript across three journal templates
   \end{itemize}
 \end{itemize}
 

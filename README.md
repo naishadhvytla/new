@@ -44,11 +44,12 @@ Settings → Pages → Source: *Deploy from a branch* → pick the branch and `/
 
 ### Site URL checklist
 
-The site assumes it lives at `https://naishadhvytla.github.io/new/`. If you use another URL or a custom domain, change it in all of these places:
+The site lives at `https://naishadh.tech/`. If the address changes, update it in all of these places:
 
 - `index.html`: `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, and `url` in the JSON-LD block
 - `404.html`: the favicon link and the "back to the portfolio" link
 - `tools/social-card.html`: the address in the bottom-right corner, then re-render `assets/social-card.png`
+- `resume/resume.tex`: the portfolio link in the header, then rebuild the PDF
 
 After deploying, refresh the cached share preview with LinkedIn's Post Inspector.
 
