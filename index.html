@@ -7,28 +7,28 @@
 <meta name="description" content="Naishadh Vytla is an AI/ML engineer and final-year B.Tech student at KL University working on generative AI, computer vision and calibrated, trustworthy machine learning.">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://naishadhvytla.github.io/new/">
+<link rel="canonical" href="https://naishadh.tech/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Naishadh Vytla">
 <meta property="og:locale" content="en_IN">
-<meta property="og:url" content="https://naishadhvytla.github.io/new/">
+<meta property="og:url" content="https://naishadh.tech/">
 <meta property="og:title" content="Naishadh Vytla · AI/ML Engineer">
 <meta property="og:description" content="AI/ML engineer working on generative AI, computer vision and calibrated, trustworthy machine learning.">
-<meta property="og:image" content="https://naishadhvytla.github.io/new/assets/social-card.png">
+<meta property="og:image" content="https://naishadh.tech/assets/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Naishadh Vytla, AI/ML Engineer. Generative AI, computer vision and trustworthy machine learning.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Naishadh Vytla · AI/ML Engineer">
 <meta name="twitter:description" content="AI/ML engineer working on generative AI, computer vision and calibrated, trustworthy machine learning.">
-<meta name="twitter:image" content="https://naishadhvytla.github.io/new/assets/social-card.png">
+<meta name="twitter:image" content="https://naishadh.tech/assets/social-card.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212-1">
+<link rel="stylesheet" href="css/style.css?v=20261212-2">
 <script>
   // Apply a saved theme before first paint; without one the page follows the OS setting.
   (function () {
@@ -45,7 +45,7 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Naishadh Vytla",
-  "url": "https://naishadhvytla.github.io/new/",
+  "url": "https://naishadh.tech/",
   "email": "mailto:vytlanaishadh2@gmail.com",
   "jobTitle": "AI/ML Engineer",
   "affiliation": { "@type": "CollegeOrUniversity", "name": "KL University (Koneru Lakshmaiah Education Foundation)" },
@@ -89,7 +89,7 @@
 
     <div class="lede">
       <p class="lede-lead">Anyone can train a model. <span class="hl">I work on whether its confidence can be trusted</span>, and on what to do when it can’t.</p>
-      <p>My first-author study, <a href="#paper-calibration">When is calibration measurable?</a>, tests how reliable confidence scores are in 3D skeleton action recognition across four benchmarks. I built the models in two co-authored papers: <a href="#paper-btfusevit">BTFuseViT</a>, a single ViT-B/16 that reaches 99.17% accuracy on brain MRI, and an <a href="#paper-lung">uncertainty-aware lung histopathology classifier</a>. I’m also a co-author on <a href="#paper-hgrl-atn">HGRL-ATN</a>, on UAV navigation under GPS spoofing. Three of the four are under peer review.</p>
+      <p>My first-author study, <a href="#paper-calibration">When is calibration measurable?</a>, tests whether calibration error can be measured at all on the small skeleton action-recognition benchmarks where it is usually reported. On three of them, only 14 of 240 experiments could be told apart from a perfectly calibrated model. I built the models in two co-authored papers: <a href="#paper-btfusevit">BTFuseViT</a>, a single ViT-B/16 for brain MRI that reaches 95.19% accuracy once near-duplicates of the test images are removed from training, and an <a href="#paper-lung">uncertainty-aware lung histopathology classifier</a> tested on slides from a different lab. I’m also a co-author on <a href="#paper-hgrl-atn">HGRL-ATN</a>, on UAV navigation under GPS spoofing. All four are under peer review.</p>
       <p>I also ship tools people can use: <a href="#project-triage">Triage</a>, a credit pre-screening app that auto-declines only when its model is at least 90% sure; <a href="#project-clarity">Clarity</a>, a live data-analysis web app; and two offline LLM tools, <a href="#project-rag">RAG Document QA</a> and an <a href="#project-screener">AI Resume Screener</a>. I’m in the final year of a B.Tech at KL University and looking for AI/ML Engineer and Forward Deployed Engineer roles.</p>
     </div>
 
@@ -104,9 +104,9 @@
     </p>
 
     <ul class="facts">
-      <li><a href="#research"><b>4</b><span>manuscripts, three under peer review</span></a></li>
-      <li><a href="#paper-btfusevit"><b>99.17%</b><span>accuracy, BTFuseViT on brain MRI</span></a></li>
-      <li><a href="#paper-calibration"><b>114K</b><span>sequences in the largest calibration benchmark</span></a></li>
+      <li><a href="#research"><b>4</b><span>manuscripts under peer review</span></a></li>
+      <li><a href="#paper-btfusevit"><b>95.19%</b><span>BTFuseViT accuracy after a leakage audit</span></a></li>
+      <li><a href="#paper-calibration"><b>14 of 240</b><span>experiments with measurable calibration error</span></a></li>
     </ul>
   </section>
 
@@ -154,7 +154,7 @@
       <h2 id="h-research">Research</h2>
       <span class="sec-label">04 manuscripts</span>
     </div>
-    <p class="sec-intro">Four manuscripts with one question running through them: when should we trust what a model tells us? Statuses are as of Oct 2026.</p>
+    <p class="sec-intro">Four manuscripts, all under peer review, with one question running through them: when should we trust what a model tells us? Statuses are as of Dec 2026.</p>
 
     <h3 class="group"><span class="group-n">01</span><span class="slash" aria-hidden="true">/</span>First author</h3>
 
@@ -165,10 +165,15 @@
       </div>
       <p class="paper-title">A Sample-Size–Controlled Study of Confidence Reliability in 3D Skeleton Action Recognition</p>
       <p class="meta">
-        <span class="status status--warn"><i aria-hidden="true"></i>preparing submission</span>
-        <span class="authors"><b>N. Vytla</b>, K. K. Eepuri</span>
+        <span class="status status--ok"><i aria-hidden="true"></i>under peer review</span>
+        <span class="authors"><b>N. Vytla</b>, K. K. Eepuri, R. Sekhar, P. Thottempudi, A. Chakraborty</span>
       </p>
-      <p class="desc">A measurement study of how reliable model confidence is across MSR Action3D, MSR DailyActivity3D and NTU RGB+D 60/120. It compares temperature scaling, vector scaling, label smoothing, focal loss, MC dropout and multi-stream ensembling using ECE, Brier score, NLL, reliability diagrams and bootstrap confidence intervals. A null-model simulation separates real miscalibration from ECE estimator bias at small test sizes.</p>
+      <p class="desc">Calibration is now reported for skeleton-based action recognition, but on benchmarks with a few hundred test clips, the expected calibration error (ECE) of a single experiment is mostly estimator bias. The study tests every experiment against a matched null, a perfectly calibrated model with the same confidences, and measures how large an error each test can detect. It then compares the ST-GCN, 2s-AGCN and CTR-GCN graph layers on one shared trunk over six seeds, and post-hoc fixes on the Brier score and NLL: only cross-fitted vector scaling improves both, while label smoothing and focal loss make both worse.</p>
+      <ul class="results">
+        <li><b>14 of 240</b> ST-GCN experiments on MSR-Action3D, MSR-DailyActivity3D and UTKinect-Action3D separable from the null after Holm correction</li>
+        <li><b>0.15 → 0.01</b> smallest detectable calibration error, one small test set against the 16,487-clip NTU RGB+D 60 test set</li>
+        <li><b>0.106 → 0.021</b> excess ECE of ST-GCN as its training set grows</li>
+      </ul>
 
       <div class="figs">
         <figure class="fig">
@@ -209,19 +214,19 @@
       </div>
 
       <dl class="specs">
-        <div><dt>Datasets</dt><dd>4 skeleton benchmarks</dd></div>
-        <div><dt>Scale</dt><dd>320 → 114K sequences</dd></div>
-        <div><dt>Metrics</dt><dd>ECE · Brier · NLL</dd></div>
-        <div><dt>Model</dt><dd>ST-GCN, multi-stream</dd></div>
-        <div><dt>Pipeline</dt><dd>Resumable Colab, logit store</dd></div>
-        <div><dt>Checks</dt><dd>39 unit tests, topology gates</dd></div>
+        <div><dt>Datasets</dt><dd>4 Kinect skeleton datasets</dd></div>
+        <div><dt>Scale</dt><dd>199 → 56,578 clips</dd></div>
+        <div><dt>Models</dt><dd>ST-GCN, 2s-AGCN, CTR-GCN</dd></div>
+        <div><dt>Scores</dt><dd>ECE · Brier · NLL</dd></div>
+        <div><dt>Tests</dt><dd>Matched nulls, Holm correction</dd></div>
+        <div><dt>Code</dt><dd><a href="https://github.com/naishadhvytla/har3d-calibration" target="_blank" rel="noopener">har3d-calibration <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>
       </dl>
       <ul class="tags">
-        <li>Calibration</li><li>ST-GCN</li><li>Temperature scaling</li><li>MC dropout</li><li>Bootstrap CIs</li>
+        <li>Calibration</li><li>Statistical power</li><li>ST-GCN</li><li>Vector scaling</li><li>Proper scoring rules</li>
       </ul>
     </article>
 
-    <h3 class="group"><span class="group-n">02</span><span class="slash" aria-hidden="true">/</span>Co-authored, under peer review</h3>
+    <h3 class="group"><span class="group-n">02</span><span class="slash" aria-hidden="true">/</span>Co-authored</h3>
 
     <article class="entry" id="paper-btfusevit">
       <div class="entry-head">
@@ -233,16 +238,17 @@
         <span class="status status--ok"><i aria-hidden="true"></i>under peer review</span>
         <span class="authors">K. K. Eepuri, <b>N. Vytla</b>, K. R. Prasad, P. Thottempudi, K. Siripuri</span>
       </p>
-      <p class="desc">A ViT-B/16 at 384×384, fine-tuned on three fused brain MRI datasets with phased training (asymmetric focal loss, bf16 mixed precision, stochastic weight averaging) and temperature-scaled test-time augmentation. It separates glioma, meningioma, pituitary tumor and no tumor, with Grad-CAM++ for explanations.</p>
+      <p class="desc">A single ViT-Base/16 (384×384, 86.6M parameters) that separates glioma, meningioma, pituitary tumor and no tumor on brain MRI. It is trained on Nickparvar images, BRISC 2025 and FLAIR crops of TCGA lower-grade gliomas with White Stripe normalization, three-phase fine-tuning, temperature scaling and test-time augmentation. An all-pairs duplicate audit found a copy or close relative of 73.7% of the Nickparvar test images in the training data, so every result is reported with those images removed from training and all decisions made on a separate validation split. White Stripe normalization gave significant gains; weight averaging and test-time augmentation did not, and Grad-CAM++ maps did not localize tumors.</p>
       <p class="role"><span class="role-label">My part</span>Developed the ViT-B/16 classifier, benchmarked EVA-02, Swin and SigLIP backbones before the final architecture, added Grad-CAM++ explainability, and took the manuscript through 10+ revision cycles.</p>
       <ul class="results">
-        <li><b>99.17%</b> accuracy</li>
-        <li><b>0.9995</b> macro AUC</li>
-        <li><b>98.67%</b> on the BRISC 2025 holdout</li>
-        <li><b>86.6M</b> parameters, against about 450M for a 10-model ensemble at 97.83%</li>
+        <li><b>95.19%</b> accuracy on the Nickparvar test set (95% CI 94.03–96.13%)</li>
+        <li><b>97.50%</b> on BRISC 2025</li>
+        <li><b>0.9903</b> macro AUC on Nickparvar</li>
+        <li><b>95.80%</b> on PMRAM images with no public copy</li>
+        <li><b>84.06%</b> when every traceable test patient is left out of training</li>
       </ul>
       <ul class="tags">
-        <li>ViT-B/16</li><li>Transfer learning</li><li>Grad-CAM++</li><li>Test-time augmentation</li><li>PyTorch</li>
+        <li>ViT-B/16</li><li>Leakage audit</li><li>Transfer learning</li><li>Temperature scaling</li><li>Grad-CAM++</li>
       </ul>
     </article>
 
@@ -256,10 +262,12 @@
         <span class="status status--ok"><i aria-hidden="true"></i>under peer review</span>
         <span class="authors">K. K. Eepuri, R. Konari, S. Prasad J, <b>N. Vytla</b>, H. A. Sk, M. SirElkhatim, W. Eltayeb</span>
       </p>
-      <p class="desc">Hierarchical graph reinforcement learning with trust estimation, so a UAV can keep navigating when the GPS signal it receives is being spoofed.</p>
+      <p class="desc">Graph-attention fusion of a UAV’s sensors, per-sensor trust and uncertainty scores from a variational module, and a two-level reinforcement-learning policy, so the UAV can keep navigating when its GPS signal is being spoofed. Evaluated on a synthetic UAV dataset, the VeReMi benchmark and CARLA scenarios.</p>
       <p class="role"><span class="role-label">My part</span>Prepared the manuscript across three journal templates.</p>
       <ul class="results">
-        <li><b>0.965</b> spoofing-detection F1</li>
+        <li><b>97.0%</b> spoofing-detection accuracy</li>
+        <li><b>0.965</b> F1</li>
+        <li><b>94.8%</b> navigation success, against 82.3–90.4% for baselines</li>
       </ul>
       <ul class="tags">
         <li>Graph RL</li><li>Trust estimation</li><li>UAV security</li>
@@ -276,10 +284,14 @@
         <span class="status status--ok"><i aria-hidden="true"></i>under peer review</span>
         <span class="authors">K. K. Eepuri, B. Kondreddy, <b>N. Vytla</b>, Y. Vasimalla, B. S. Vakkalakula</span>
       </p>
-      <p class="desc">Lung cancer histopathology classification that reports its own uncertainty, tested on data from a different source than it was trained on.</p>
+      <p class="desc">An ImageNet-pretrained EfficientNet-B0 labels lung tissue as adenocarcinoma, squamous cell carcinoma or normal. It is trained only on LC25000 and tested without adaptation on LungHist700, slides from a different lab, to show how far source-domain scores overstate a classifier’s dependability. The paper also reports calibration, predictive uncertainty, risk-coverage curves and Grad-CAM maps on both collections.</p>
       <p class="role"><span class="role-label">My part</span>Built the model, and worked on writing and preparing the manuscript.</p>
+      <ul class="results">
+        <li><b>99.47% → 42.55%</b> accuracy, LC25000 test split against LungHist700</li>
+        <li><b>42.84%</b> external accuracy with Monte Carlo dropout, despite an ECE of 0.0011 on the source data</li>
+      </ul>
       <ul class="tags">
-        <li>Uncertainty estimation</li><li>Cross-dataset evaluation</li><li>Histopathology</li>
+        <li>EfficientNet-B0</li><li>MC dropout</li><li>Uncertainty estimation</li><li>Cross-dataset evaluation</li>
       </ul>
     </article>
   </section>
@@ -487,6 +499,6 @@
   </footer>
 </main>
 
-<script src="js/main.js?v=20261212-1"></script>
+<script src="js/main.js?v=20261212-2"></script>
 </body>
 </html>

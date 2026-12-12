@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; }
 }
 
 /* Text links: neutral underline that darkens on hover */
-.lede a, .points a, .desc a, .links a, .entry-links a, .more a, .foot-links a, .mail-addr {
+.lede a, .points a, .desc a, .specs a, .links a, .entry-links a, .more a, .foot-links a, .mail-addr {
   color: var(--fg-strong);
   text-decoration: underline;
   text-decoration-color: var(--faint);
@@ -91,7 +91,7 @@ button { font: inherit; color: inherit; }
   text-underline-offset: 3px;
   transition: text-decoration-color .18s ease;
 }
-.lede a:hover, .points a:hover, .desc a:hover, .links a:hover, .entry-links a:hover, .more a:hover, .foot-links a:hover, .mail-addr:hover { text-decoration-color: var(--fg-strong); }
+.lede a:hover, .points a:hover, .desc a:hover, .specs a:hover, .links a:hover, .entry-links a:hover, .more a:hover, .foot-links a:hover, .mail-addr:hover { text-decoration-color: var(--fg-strong); }
 
 .slash, .sep { color: var(--faint); }
 .sep { margin-inline: .5em; }
