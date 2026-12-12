@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212-4">
+<link rel="stylesheet" href="css/style.css?v=20261212-5">
 <script>
   // Light by default; apply a saved choice before first paint.
   try { if (localStorage.getItem('nv-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -61,6 +61,7 @@
         <a class="arrow-link" href="mailto:vytlanaishadh2@gmail.com">Email<svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
         <a class="arrow-link" href="https://github.com/naishadhvytla" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in a new tab)</span><svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
         <a class="arrow-link" href="assets/Naishadh_Vytla_Resume.pdf" download>Résumé<span class="sr-only"> (PDF)</span><svg class="icon icon--down" aria-hidden="true"><use href="#i-down"/></svg></a>
+        <a class="arrow-link" href="#ask" data-ask-link hidden>Ask about my work<svg class="icon icon--down" aria-hidden="true"><use href="#i-down"/></svg></a>
       </p>
     </div>
     <figure class="illo" aria-labelledby="illo-name">
@@ -215,6 +216,30 @@
       </a>
     </div>
   </section>
+
+  <section class="section" id="ask" aria-labelledby="ask-h" hidden>
+    <div class="section-head"><h2 class="h2" id="ask-h">Ask about my work</h2><span class="section-note">Claude Sonnet 5.5 · answers from this site only</span></div>
+    <div class="ask">
+      <div class="illo-tabs ask-tabs" role="group" aria-label="What would you like to do?">
+        <button class="illo-tab" type="button" aria-pressed="true" data-ask-mode="ask"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Ask a question</button>
+        <button class="illo-tab" type="button" aria-pressed="false" data-ask-mode="fit"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Check fit for a role</button>
+      </div>
+      <form class="ask-form" id="ask-form" novalidate>
+        <label class="ask-label" for="ask-input" id="ask-label">Your question</label>
+        <textarea id="ask-input" name="text" rows="2" maxlength="500" placeholder="What did he do on BTFuseViT?" aria-describedby="ask-hint"></textarea>
+        <div class="ask-row">
+          <p class="ask-hint" id="ask-hint">Answers use only this site’s pages and can be wrong; the linked pages are the source. Your text goes to the model through ScaleMax and isn’t stored by this site.</p>
+          <button class="ask-send" id="ask-send" type="submit"><span id="ask-send-label">Ask</span><svg class="icon icon--right" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+        <p class="ask-examples" id="ask-examples">
+          <button type="button" class="ask-chip">What did he do on BTFuseViT?</button>
+          <button type="button" class="ask-chip">Which paper is accepted?</button>
+          <button type="button" class="ask-chip">Has he built RAG systems?</button>
+        </p>
+      </form>
+      <div class="ask-answer" id="ask-answer" aria-live="polite" hidden></div>
+    </div>
+  </section>
   </main>
 
   <footer class="contact" id="contact">
@@ -235,6 +260,6 @@
     </div>
   </footer>
 </div>
-<script src="js/main.js?v=20261212-4"></script>
+<script src="js/main.js?v=20261212-5"></script>
 </body>
 </html>

@@ -17,9 +17,11 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await ctx.addInitScript((t) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('nv-theme', t); sessionStorage.setItem('seeded', '1'); } } catch (e) {} }, theme);
     const page = await ctx.newPage();
     let where = '';
+    let expectApiError = false; // set while the test deliberately makes /api/ask fail
+    const isExpected = (text) => expectApiError && /api\/ask|status of 503/.test(text);
     page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error') fail(where, `console error: ${m.text()}`); });
-    page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400) fail(where, `HTTP ${r.status()} ${r.url()}`); });
+    page.on('console', (m) => { if (m.type() === 'error' && !isExpected(m.text() + (m.location()?.url || ''))) fail(where, `console error: ${m.text()}`); });
+    page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400 && !isExpected(r.url())) fail(where, `HTTP ${r.status()} ${r.url()}`); });
     // A request cancelled by the page navigating away (net::ERR_ABORTED) is not a failure.
     page.on('requestfailed', (r) => { if (r.url().startsWith(BASE) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) fail(where, `request failed ${r.url()}: ${r.failure()?.errorText}`); });
 
@@ -79,6 +81,33 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     if (!(await page.isHidden('#illo-pop'))) fail(where, 'Escape did not close the illustration note');
     await page.click('.panel > summary');
     if (!(await page.evaluate(() => document.querySelector('.panel').open))) fail(where, 'project archive did not open');
+
+    // "Ask about my work": the static test server has no function, so /api/ask is answered by the test.
+    if (await page.isHidden('#ask')) fail(where, 'assistant section did not appear');
+    await page.route('**/api/ask', (route) => route.fulfill({
+      status: 200, contentType: 'text/plain; charset=utf-8',
+      body: 'He built the ViT-B/16 classifier on [BTFuseViT](https://naishadh.tech/research/btfusevit/).\n\n- one\n- two <script>x</script> [elsewhere](https://example.com/)',
+    }));
+    await page.getByRole('button', { name: 'What did he do on BTFuseViT?' }).click();
+    await page.waitForSelector('#ask-answer[aria-busy="false"]', { timeout: 5000 }).catch(() => fail(where, 'assistant answer never finished'));
+    const ans = await page.evaluate(() => {
+      const a = document.getElementById('ask-answer');
+      return { links: [...a.querySelectorAll('a')].map((x) => x.getAttribute('href')), items: a.querySelectorAll('li').length, scripts: a.querySelectorAll('script').length, text: a.textContent };
+    });
+    if (!ans.links.includes('/research/btfusevit/')) fail(where, `answer link not rendered: ${ans.links}`);
+    if (ans.links.some((h) => h.includes('example.com'))) fail(where, 'answer kept a link to another site');
+    if (ans.items !== 2 || ans.scripts !== 0 || !ans.text.includes('<script>')) fail(where, 'answer markdown not rendered safely');
+    await page.getByRole('button', { name: 'Check fit for a role' }).click();
+    if ((await page.getAttribute('#ask-input', 'maxlength')) !== '6000') fail(where, 'fit mode did not raise the length limit');
+    await page.unroute('**/api/ask');
+    expectApiError = true;
+    await page.route('**/api/ask', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The assistant isn’t set up yet.' }) }));
+    await page.fill('#ask-input', 'Senior ML engineer, PyTorch, RAG.');
+    await page.click('#ask-send');
+    await page.waitForSelector('#ask-answer .ask-error', { timeout: 5000 }).catch(() => fail(where, 'assistant error not shown'));
+    await page.waitForTimeout(100);
+    expectApiError = false;
+    await page.unroute('**/api/ask');
 
     const other = theme === 'dark' ? 'light' : 'dark';
     await page.click('.hero-top [data-theme-toggle]');

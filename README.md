@@ -1,25 +1,30 @@
 # Naishadh Vytla · Portfolio
 
-A personal site with a home page, a research section with one page per paper, and a short profile page. It uses near-black type on white (with a dark theme), Geist and Geist Mono, collapsible panels, and an animated wireframe illustration in the hero. Plain HTML, CSS and JavaScript: no build step and no runtime dependencies beyond Google Fonts.
+A personal site with a home page, a research section with one page per paper, and a short profile page. It uses near-black type on white (with a dark theme), Geist and Geist Mono, collapsible panels, and an animated wireframe illustration in the hero. The pages are plain HTML, CSS and JavaScript with no build step. One Netlify function powers the "Ask about my work" assistant.
 
 Earlier versions of the site are in the git history: the single-column design up to `d4e194d`, and the comic-style design up to `f96441e`.
 
 ## Structure
 
 ```
-netlify.toml                   Netlify settings: publish the root, no build, security headers
-index.html                     Home: hero, selected work, project archive, about and experience, research list, contact
+netlify.toml                   Netlify settings: publish the root, no build, functions folder, security headers
+package.json                   The function's one dependency (@anthropic-ai/sdk), pinned in package-lock.json
+netlify/functions/ask.mjs      POST /api/ask: the assistant (Claude Sonnet 5.5 through ScaleMax)
+netlify/lib/knowledge.mjs      Generated: the site's pages as plain text, the assistant's only source
+tools/build-knowledge.mjs      Regenerates netlify/lib/knowledge.mjs from the pages
+index.html                     Home: hero, selected work, project archive, about and experience, research list, assistant, contact
 research/index.html            Research index
 research/<paper>/index.html    One write-up per paper: calibration, btfusevit, lung-histopathology, hgrl-atn
 online/index.html              Short profile page (linked as "Online profile")
 404.html                       Page GitHub Pages serves for missing paths (uses root-relative links)
 css/style.css                  Colour tokens (light and dark), layout and components for every page
-js/main.js                     Theme toggle and the hero illustration
+js/main.js                     Theme toggle, the hero illustration, and the assistant's form
 assets/                        Icons, social card, résumé PDF, and work/ screenshots
 resume/resume.tex              LaTeX source for the résumé PDF
 tools/social-card.html         Source for assets/social-card.png (render at 1200×630 and screenshot)
 tests/smoke.mjs                CI-only Playwright smoke test (not needed to run the site)
-.github/workflows/check.yml    HTML validation, external-link report and smoke test on every push
+tests/function.mjs             CI-only checks of the function's request handling (no key, no network)
+.github/workflows/check.yml    Content, function and HTML checks, external-link report and smoke test on every push
 ```
 
 Pages use relative links, so the site works from any folder; folder URLs such as `research/calibration/` load that folder's `index.html`.
@@ -28,19 +33,39 @@ Pages use relative links, so the site works from any folder; folder URLs such as
 
 ```bash
 python3 -m http.server 8000
-# open http://localhost:8000
+# open http://localhost:8000  (the assistant says it isn't available here, since there is no function)
+```
+
+To run the assistant too, use the Netlify CLI, which serves the pages and the function together:
+
+```bash
+npm install
+npx netlify-cli dev   # reads SCALEMAX_API_KEY from your shell or the linked Netlify site
 ```
 
 ## Deploy
 
-The site lives at `https://naishadh.tech/` and is hosted on Netlify (settings in `netlify.toml`): the repository root is published as is, with no build step. Netlify also runs server functions, which the planned AI features need.
+The site lives at `https://naishadh.tech/` and is hosted on Netlify (settings in `netlify.toml`): the repository root is published as is, with no build command, and Netlify runs the assistant's function.
 
-1. In Netlify: **Add new site → Import an existing project → GitHub**, pick this repository and its production branch. Leave the build command empty and the publish directory as `.`.
-2. **Domain management → Add a domain**: add `naishadh.tech`. Netlify adds `www.naishadh.tech` and redirects one to the other.
-3. At the domain registrar (.TECH Domains → DNS), add an `A` record for `@` pointing to `75.2.60.5`, and a `CNAME` record for `www` pointing to the site's `<name>.netlify.app` address. Remove any other `A` or `AAAA` records for `@`.
-4. Once DNS resolves, Netlify issues the HTTPS certificate on its own; turn on **Force HTTPS**.
+1. In Netlify: **Add new site → Import an existing project → GitHub**, pick this repository and the `main` branch. Leave the build command empty and the publish directory as `.`.
+2. **Site configuration → Environment variables → Add a variable**: `SCALEMAX_API_KEY`, with your ScaleMax key as the value. Mark it as containing a secret and scope it to Functions. Never put the key in the code.
+3. **Domain management → Add a domain**: add `naishadh.tech`. Netlify adds `www.naishadh.tech` and redirects one to the other.
+4. At the domain registrar (.TECH Domains → DNS), add an `A` record for `@` pointing to `75.2.60.5`, and a `CNAME` record for `www` pointing to the site's `<name>.netlify.app` address. Remove any other `A` or `AAAA` records for `@`.
+5. Once DNS resolves, Netlify issues the HTTPS certificate on its own; turn on **Force HTTPS**.
 
-GitHub Pages also works for the static site (Settings → Pages, custom domain `naishadh.tech`, a `CNAME` file in the root, and its four `A` records), but it can't run the server functions the AI features need.
+GitHub Pages also works for the pages (Settings → Pages, custom domain `naishadh.tech`, a `CNAME` file in the root, and its four `A` records), but it can't run the function, so the assistant would only say it isn't available.
+
+## The assistant ("Ask about my work")
+
+A section near the end of the home page lets visitors ask a question about Naishadh's work, or paste a job description and get an honest comparison with his background, gaps included. The form posts to `/api/ask`, and `netlify/functions/ask.mjs` answers.
+
+- **Model:** Claude Sonnet 5.5 at low effort, called with the official Anthropic SDK through ScaleMax's Anthropic-compatible gateway (`https://api.scalemax.pro`). Answers stream back as they are written, so slow starts don't hit a timeout (streamed functions may run for 60 seconds). Server-side refusal fallbacks are switched on: if the model declines on safety grounds, the API retries on a fallback model it chooses.
+- **Source:** only the site's own pages, as plain text in `netlify/lib/knowledge.mjs`. Unpublished manuscripts are never sent. After changing any page, run `npm run knowledge` (CI fails if you forget).
+- **Rules:** answers cite the pages they use, say when something isn't on the site, keep paper statuses exact, and refuse requests about anything other than Naishadh's work. The visitor's text is treated as data, not instructions.
+- **Limits:** six requests a minute per visitor (Netlify's rate limit in the function config); 500 characters for a question and 6,000 for a job description; at most 700 or 1,100 output tokens. Requests from other sites are refused, and the key is prepaid credit, so spending can never exceed the ScaleMax balance.
+- **Cost:** about $0.02 for a question and $0.03 for a fit check at ScaleMax's Sonnet 5.5 rate ($2 / $10 per million tokens). ScaleMax's dashboard shows actual spend.
+- **Privacy:** the site doesn't log or store what visitors type. The text goes to the model through ScaleMax, which shows requests in its activity feed.
+- **Changing the model:** edit `MODEL` in `ask.mjs`. `claude-haiku-5-5` is about ten times cheaper at ScaleMax, with less careful answers.
 
 ### Site URL checklist
 
@@ -89,4 +114,8 @@ cp resume.pdf ../assets/Naishadh_Vytla_Resume.pdf
 
 ## Checks
 
-CI runs on every push: `html-validate` on every page (config in `.htmlvalidate.json`), `lychee` for external links (warnings only), and `tests/smoke.mjs`. The smoke test loads every page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, a missing or extra h1, unnamed controls, sideways scrolling, a saved theme that isn't applied, internal links or #anchors that don't resolve, and serious axe accessibility violations. On the home page it also checks the illustration tabs and note, the project archive panel, and that the theme toggle switches and persists.
+CI runs on every push:
+
+- `npm ci`, then `node tools/build-knowledge.mjs --check` (the assistant's text matches the pages) and `tests/function.mjs` (the function rejects wrong methods, other sites, bad input, oversized text, and a missing key).
+- `html-validate` on every page (config in `.htmlvalidate.json`), and `lychee` for external links (warnings only).
+- `tests/smoke.mjs`, which loads every page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, a missing or extra h1, unnamed controls, sideways scrolling, a saved theme that isn't applied, internal links or #anchors that don't resolve, and serious axe accessibility violations. On the home page it also checks the illustration tabs and note, the project archive panel, the theme toggle, and the assistant: it answers `/api/ask` itself, then checks that answers render with only on-site links and no raw HTML, and that errors are shown.
