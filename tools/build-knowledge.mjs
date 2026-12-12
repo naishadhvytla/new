@@ -8,13 +8,17 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'netlify/lib/knowledge.mjs');
 
+// Every page in a folder of one-page subfolders: research/<paper>/ and notes/<note>/.
+const subpages = (dir) => readdirSync(path.join(root, dir), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(path.join(root, dir, d.name, 'index.html')))
+  .map((d) => d.name).sort()
+  .map((name) => [`/${dir}/${name}/`, `${dir}/${name}/index.html`]);
+
 const pages = [
   ['/', 'index.html'],
   ['/research/', 'research/index.html'],
-  ...readdirSync(path.join(root, 'research'), { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(path.join(root, 'research', d.name, 'index.html')))
-    .map((d) => d.name).sort()
-    .map((name) => [`/research/${name}/`, `research/${name}/index.html`]),
+  ...subpages('research'),
+  ...subpages('notes'),
 ];
 
 const entities = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };

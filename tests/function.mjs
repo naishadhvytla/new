@@ -11,7 +11,10 @@ const expect = async (label, res, status) => {
 };
 
 if (config.path !== '/api/ask') failures.push(`path is ${config.path}`);
-if (!config.rateLimit || config.rateLimit.windowLimit > 10) failures.push('rate limit missing or too loose');
+const rl = config.rateLimit;
+if (!rl || !(rl.windowSize <= 180)) failures.push('rate limit missing, or its window is longer than Netlify allows (180 s)');
+else if (rl.windowLimit / rl.windowSize * 60 > 10) failures.push('rate limit too loose: more than 10 requests a minute sustained');
+else if (rl.windowLimit < 12) failures.push('rate limit too tight: a visitor trying the examples and a few questions would be blocked');
 await expect('GET', await call({ method: 'GET' }), 405);
 await expect('other site', await call({ method: 'POST', body: JSON.stringify({ mode: 'ask', text: 'hi' }) }, 'https://example.com'), 403);
 await expect('no origin', await call({ method: 'POST', body: JSON.stringify({ mode: 'ask', text: 'hi' }) }, ''), 403);
