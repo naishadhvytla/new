@@ -15,8 +15,9 @@ tools/build-knowledge.mjs      Regenerates netlify/lib/knowledge.mjs from the pa
 index.html                     Home: hero, selected work, project archive, about and experience, research list, assistant, contact
 research/index.html            Research index
 research/<paper>/index.html    One write-up per paper: calibration, btfusevit, lung-histopathology, hgrl-atn
+notes/<note>/index.html        Short notes, listed under "Notes" in research/index.html: calibration-floor
 online/index.html              Short profile page (linked as "Online profile")
-404.html                       Page GitHub Pages serves for missing paths (uses root-relative links)
+404.html                       Page Netlify serves for missing paths (uses root-relative links)
 css/style.css                  Colour tokens (light and dark), layout and components for every page
 js/main.js                     Theme toggle, the hero illustration, and the assistant's form
 assets/                        Icons, social card, résumé PDF, and work/ screenshots
@@ -62,7 +63,7 @@ A section near the end of the home page lets visitors ask a question about Naish
 - **Model:** Claude Sonnet 5.5 at low effort, called with the official Anthropic SDK through ScaleMax's Anthropic-compatible gateway (`https://api.scalemax.pro`). Answers stream back as they are written, so slow starts don't hit a timeout (streamed functions may run for 60 seconds). Server-side refusal fallbacks are switched on: if the model declines on safety grounds, the API retries on a fallback model it chooses.
 - **Source:** only the site's own pages, as plain text in `netlify/lib/knowledge.mjs`. Unpublished manuscripts are never sent. After changing any page, run `npm run knowledge` (CI fails if you forget).
 - **Rules:** answers cite the pages they use, say when something isn't on the site, keep paper statuses exact, and refuse requests about anything other than Naishadh's work. The visitor's text is treated as data, not instructions.
-- **Limits:** six requests a minute per visitor (Netlify's rate limit in the function config); 500 characters for a question and 6,000 for a job description; at most 700 or 1,100 output tokens. Requests from other sites are refused, and the key is prepaid credit, so spending can never exceed the ScaleMax balance.
+- **Limits:** 20 requests in any three minutes from one network (Netlify's rate limit in the function config, counted per IP address, so people sharing a campus or office network share it). Past that, Netlify answers 429 and the page asks the visitor to wait a couple of minutes; 500 characters for a question and 6,000 for a job description; at most 700 or 1,100 output tokens. Requests from other sites are refused, and the key is prepaid credit, so spending can never exceed the ScaleMax balance.
 - **Cost:** about $0.02 for a question and $0.03 for a fit check at ScaleMax's Sonnet 5.5 rate ($2 / $10 per million tokens). ScaleMax's dashboard shows actual spend.
 - **Privacy:** the site doesn't log or store what visitors type. The text goes to the model through ScaleMax, which shows requests in its activity feed.
 - **Changing the model:** edit `MODEL` in `ask.mjs`. `claude-haiku-5-5` is about ten times cheaper at ScaleMax, with less careful answers.
@@ -87,6 +88,7 @@ Bump the `?v=` value on `css/style.css` and `js/main.js` in every page so return
 - **Selected work cards:** each is an `<article class="card">` in `index.html`. The two top cards show illustrative UI windows (`.mock`), labelled "Illustrative preview"; the wide card shows screenshots from `assets/work/` (one for each theme).
 - **Project archive, experience, recognition:** `<details>` panels in `index.html`. Each row is a few lines of HTML; copy one and change the text.
 - **Research:** add or update a paper in three places: its page under `research/<paper>/`, its row in `research/index.html`, and its row in the Research list on the home page. Every figure on those pages comes from the final manuscripts; keep it that way as revisions come in.
+- **Notes:** each note is a page under `notes/<note>/` with a row under "Notes" in `research/index.html`, and is linked from the Related list of the paper it builds on. Publish a note only once it has been checked against the paper, and run `npm run knowledge` afterwards so the assistant can cite it.
 - **Paper status:** set by each paper's `state` ("accepted" or "under review"). It shows in the paper page's kicker, as the badge in `research/index.html`, and under the venue in the home page's Research list. Update all three, and the résumé, when a decision arrives.
 - **Phone number:** left off the site and the public résumé on purpose, since both are public.
 

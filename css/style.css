@@ -308,6 +308,8 @@ details[open] > summary .chev { rotate: 180deg; }
 .page-rule { margin-top: 30px; border: 0; border-top: 1px solid var(--line); }
 
 .idx { margin-top: 30px; }
+.idx-h { margin-top: 56px; font-size: .875rem; line-height: 1.4; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--r-faint); }
+.idx-h + .idx { margin-top: 6px; }
 .idx-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding: 40px 0; border-bottom: 1px solid var(--line); }
 .idx-main { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .idx-main a { font-size: 1.375rem; line-height: 1.45; color: var(--r-title); }
