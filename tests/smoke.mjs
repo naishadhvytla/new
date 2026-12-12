@@ -20,7 +20,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') fail(where, `console error: ${m.text()}`); });
     page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400) fail(where, `HTTP ${r.status()} ${r.url()}`); });
-    page.on('requestfailed', (r) => { if (r.url().startsWith(BASE)) fail(where, `request failed ${r.url()}`); });
+    // A request cancelled by the page navigating away (net::ERR_ABORTED) is not a failure.
+    page.on('requestfailed', (r) => { if (r.url().startsWith(BASE) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) fail(where, `request failed ${r.url()}: ${r.failure()?.errorText}`); });
 
     for (const path of PAGES) {
       where = `${vp.width}px ${theme} /${path}`;
@@ -81,6 +82,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
 
     const other = theme === 'dark' ? 'light' : 'dark';
     await page.click('.hero-top [data-theme-toggle]');
+    await page.waitForTimeout(400); // the other theme's screenshot starts loading here
     if ((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) !== other) fail(where, 'theme toggle did not switch the theme');
     await page.reload({ waitUntil: 'networkidle' });
     if ((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) !== other) fail(where, 'theme choice was not kept after a reload');

@@ -18,10 +18,11 @@ jobs:
         run: npx --yes html-validate@9.4.1 index.html 404.html online/index.html research/index.html research/*/index.html
 
       # Internal links and #anchors are checked by the smoke test over HTTP, which resolves folder index pages.
+      # naishadh.tech is excluded until the domain points at the site.
       - name: Report external links (warning only)
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --max-retries 2 --accept 200,429,999 --scheme https --scheme http index.html online/index.html research/index.html research/calibration/index.html research/btfusevit/index.html research/lung-histopathology/index.html research/hgrl-atn/index.html
+          args: --no-progress --max-retries 2 --accept 200,429,999 --scheme https --scheme http --exclude '^https://naishadh\.tech' index.html online/index.html research/index.html research/calibration/index.html research/btfusevit/index.html research/lung-histopathology/index.html research/hgrl-atn/index.html
           fail: false
 
       - name: Install smoke-test tools
