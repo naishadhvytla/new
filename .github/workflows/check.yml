@@ -1,0 +1,46 @@
+name: Check site
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04  # Playwright 1.56.1 cannot install Chromium on ubuntu-latest (26.04)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the function's dependencies
+        run: npm ci
+
+      - name: Assistant content matches the pages
+        run: node tools/build-knowledge.mjs --check
+
+      - name: Function request checks
+        run: node tests/function.mjs
+
+      - name: Validate HTML
+        run: npx --yes html-validate@9.4.1 index.html 404.html online/index.html research/index.html research/*/index.html
+
+      # Internal links and #anchors are checked by the smoke test over HTTP, which resolves folder index pages.
+      # naishadh.tech is excluded until the domain points at the site.
+      - name: Report external links (warning only)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --max-retries 2 --accept 200,429,999 --scheme https --scheme http --exclude '^https://naishadh\.tech' index.html online/index.html research/index.html research/calibration/index.html research/btfusevit/index.html research/lung-histopathology/index.html research/hgrl-atn/index.html
+          fail: false
+
+      - name: Install smoke-test tools
+        run: |
+          npm install --no-save playwright@1.56.1 @axe-core/playwright@4.10.1
+          npx playwright install --with-deps chromium
+
+      - name: Smoke test (every page, 390 and 1440 px, light and dark)
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          sleep 1
+          node tests/smoke.mjs http://127.0.0.1:8080/

@@ -1,0 +1,17 @@
+# Netlify settings. The site is static: the repository root is published as is, with no build command.
+# Netlify serves 404.html for missing paths, and folder URLs such as /research/ load that folder's index.html.
+# The "Ask about my work" assistant is a function in netlify/functions/ (route /api/ask); Netlify installs its
+# dependency from package.json. It needs the SCALEMAX_API_KEY environment variable (see README).
+
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

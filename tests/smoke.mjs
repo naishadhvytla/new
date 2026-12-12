@@ -1,0 +1,129 @@
+// CI-only smoke test. The deployed site has no build step and does not ship this file's dependencies.
+// Usage: node tests/smoke.mjs http://127.0.0.1:8080/
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+
+const BASE = process.argv[2] || 'http://127.0.0.1:8080/';
+const PAGES = ['', 'research/', 'research/calibration/', 'research/btfusevit/', 'research/lung-histopathology/', 'research/hgrl-atn/', 'online/', '404.html'];
+const failures = [];
+const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
+const checkedLinks = new Map();
+
+const browser = await chromium.launch();
+for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  for (const theme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: vp });
+    // Seed the saved theme once per tab, so a reload keeps whatever the toggle chose.
+    await ctx.addInitScript((t) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('nv-theme', t); sessionStorage.setItem('seeded', '1'); } } catch (e) {} }, theme);
+    const page = await ctx.newPage();
+    let where = '';
+    let expectApiError = false; // set while the test deliberately makes /api/ask fail
+    const isExpected = (text) => expectApiError && /api\/ask|status of 503/.test(text);
+    page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error' && !isExpected(m.text() + (m.location()?.url || ''))) fail(where, `console error: ${m.text()}`); });
+    page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400 && !isExpected(r.url())) fail(where, `HTTP ${r.status()} ${r.url()}`); });
+    // A request cancelled by the page navigating away (net::ERR_ABORTED) is not a failure.
+    page.on('requestfailed', (r) => { if (r.url().startsWith(BASE) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) fail(where, `request failed ${r.url()}: ${r.failure()?.errorText}`); });
+
+    for (const path of PAGES) {
+      where = `${vp.width}px ${theme} /${path}`;
+      await page.goto(BASE + path, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900); // let the load-in finish before measuring contrast
+
+      const dom = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+        const h1 = [...document.querySelectorAll('h1')];
+        return {
+          dupes: ids.filter((id, i) => ids.indexOf(id) !== i),
+          h1: h1.length, h1Name: h1[0] && h1[0].textContent.trim(),
+          unnamed: [...document.querySelectorAll('button, a')].filter((b) => !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => b.outerHTML.slice(0, 80)),
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          theme: document.documentElement.dataset.theme || 'light',
+          links: [...document.querySelectorAll('a[href]')].map((a) => a.href).filter((h) => h.startsWith(location.origin)),
+        };
+      });
+      if (dom.dupes.length) fail(where, `duplicate ids: ${dom.dupes.join(', ')}`);
+      if (dom.h1 !== 1 || !dom.h1Name) fail(where, 'expected exactly one named h1');
+      if (dom.unnamed.length) fail(where, `controls without a name: ${dom.unnamed.join(' | ')}`);
+      if (dom.overflow) fail(where, 'page scrolls sideways');
+      if (dom.theme !== theme) fail(where, `saved ${theme} theme not applied`);
+
+      // Every internal link resolves, and its #fragment exists on the target page.
+      for (const href of dom.links) {
+        const u = new URL(href);
+        const key = u.origin + u.pathname;
+        if (!checkedLinks.has(key)) {
+          const res = await page.request.get(key);
+          checkedLinks.set(key, { ok: res.ok(), html: res.ok() && (res.headers()['content-type'] || '').includes('html') ? await res.text() : '' });
+        }
+        const target = checkedLinks.get(key);
+        if (!target.ok) fail(where, `link ${href} does not resolve`);
+        else if (u.hash.length > 1 && target.html && !target.html.includes(`id="${decodeURIComponent(u.hash.slice(1))}"`)) fail(where, `link ${href} points at a missing anchor`);
+      }
+
+      if (vp.width === 1440) {
+        const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact))
+          .forEach((v) => fail(where, `axe ${v.impact}: ${v.id} (${v.nodes.length} nodes) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' ; ')}`));
+      }
+    }
+
+    // Home page behaviour
+    where = `${vp.width}px ${theme} home behaviour`;
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Triage' }).click();
+    await page.waitForTimeout(200);
+    if ((await page.textContent('#illo-name')) !== 'Decision threshold · Illustration') fail(where, 'illustration tab did not switch its label');
+    if ((await page.getAttribute('.illo-tab[data-shape="triage"]', 'aria-pressed')) !== 'true') fail(where, 'illustration tab not marked pressed');
+    await page.click('.illo-info');
+    if (await page.isHidden('#illo-pop')) fail(where, 'illustration note did not open');
+    await page.keyboard.press('Escape');
+    if (!(await page.isHidden('#illo-pop'))) fail(where, 'Escape did not close the illustration note');
+    await page.click('.panel > summary');
+    if (!(await page.evaluate(() => document.querySelector('.panel').open))) fail(where, 'project archive did not open');
+
+    // "Ask about my work": the static test server has no function, so /api/ask is answered by the test.
+    if (await page.isHidden('#ask')) fail(where, 'assistant section did not appear');
+    await page.route('**/api/ask', (route) => route.fulfill({
+      status: 200, contentType: 'text/plain; charset=utf-8',
+      body: 'He built the ViT-B/16 classifier on [BTFuseViT](https://naishadh.tech/research/btfusevit/).\n\n- one\n- two <script>x</script> [elsewhere](https://example.com/)',
+    }));
+    await page.getByRole('button', { name: 'What did he do on BTFuseViT?' }).click();
+    await page.waitForSelector('#ask-answer[aria-busy="false"]', { timeout: 5000 }).catch(() => fail(where, 'assistant answer never finished'));
+    const ans = await page.evaluate(() => {
+      const a = document.getElementById('ask-answer');
+      return { links: [...a.querySelectorAll('a')].map((x) => x.getAttribute('href')), items: a.querySelectorAll('li').length, scripts: a.querySelectorAll('script').length, text: a.textContent };
+    });
+    if (!ans.links.includes('/research/btfusevit/')) fail(where, `answer link not rendered: ${ans.links}`);
+    if (ans.links.some((h) => h.includes('example.com'))) fail(where, 'answer kept a link to another site');
+    if (ans.items !== 2 || ans.scripts !== 0 || !ans.text.includes('<script>')) fail(where, 'answer markdown not rendered safely');
+    await page.getByRole('button', { name: 'Check fit for a role' }).click();
+    if ((await page.getAttribute('#ask-input', 'maxlength')) !== '6000') fail(where, 'fit mode did not raise the length limit');
+    await page.unroute('**/api/ask');
+    expectApiError = true;
+    await page.route('**/api/ask', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The assistant isn’t set up yet.' }) }));
+    await page.fill('#ask-input', 'Senior ML engineer, PyTorch, RAG.');
+    await page.click('#ask-send');
+    await page.waitForSelector('#ask-answer .ask-error', { timeout: 5000 }).catch(() => fail(where, 'assistant error not shown'));
+    await page.waitForTimeout(100);
+    expectApiError = false;
+    await page.unroute('**/api/ask');
+
+    const other = theme === 'dark' ? 'light' : 'dark';
+    await page.click('.hero-top [data-theme-toggle]');
+    await page.waitForTimeout(400); // the other theme's screenshot starts loading here
+    if ((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) !== other) fail(where, 'theme toggle did not switch the theme');
+    await page.reload({ waitUntil: 'networkidle' });
+    if ((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) !== other) fail(where, 'theme choice was not kept after a reload');
+    const label = await page.getAttribute('.hero-top [data-theme-toggle]', 'aria-label');
+    if (label !== `Switch to ${theme} theme`) fail(where, `theme toggle label is "${label}"`);
+    await ctx.close();
+  }
+}
+await browser.close();
+
+if (failures.length) {
+  console.error(`${failures.length} problem(s):\n${failures.join('\n')}`);
+  process.exit(1);
+}
+console.log(`Smoke test passed (${PAGES.length} pages, ${checkedLinks.size} internal URLs).`);
