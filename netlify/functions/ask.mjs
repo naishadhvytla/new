@@ -6,8 +6,10 @@ import { KNOWLEDGE, PAGES } from '../lib/knowledge.mjs';
 
 export const config = {
   path: '/api/ask',
-  // Per visitor: at most 6 requests a minute. Netlify enforces this before the function runs.
-  rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+  // Netlify enforces this before the function runs, and answers 429 itself (no JSON body) once it trips.
+  // Per network (IP) and domain: 20 requests in any 3 minutes (Netlify's longest window). That allows a burst,
+  // such as a visitor trying every example, while holding the sustained rate near the old six a minute.
+  rateLimit: { windowLimit: 20, windowSize: 180, aggregateBy: ['ip', 'domain'] },
 };
 
 const MODEL = 'claude-sonnet-5-5';

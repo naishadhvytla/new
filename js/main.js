@@ -229,7 +229,9 @@
         const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, text }) });
         if (!res.ok) {
           let message = res.status === 404 ? 'The assistant isn’t available on this copy of the site.'
-            : res.status === 429 ? 'That’s a lot of questions at once. Try again in a minute.' : 'Something went wrong. Try again shortly.';
+            // A 429 without a JSON body comes from Netlify's per-network limit (see netlify/functions/ask.mjs).
+            : res.status === 429 ? 'Too many questions have come from your network in the last few minutes. Please wait a couple of minutes and try again.'
+            : 'Something went wrong. Try again shortly.';
           try { const body = await res.json(); if (body && body.error && res.status !== 404) message = body.error; } catch (err) { /* not JSON */ }
           show(`<p class="ask-error">${esc(message)} ${emailLine}</p>`, false);
           return;
