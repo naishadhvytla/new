@@ -36,7 +36,7 @@ jobs:
       - name: Report external links (warning only)
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --max-retries 2 --accept 200,429,999 --scheme https --scheme http --exclude '^https://naishadh\.tech' index.html online/index.html research/index.html research/calibration/index.html research/btfusevit/index.html research/lung-histopathology/index.html research/hgrl-atn/index.html notes/calibration-floor/index.html
+          args: --no-progress --max-retries 2 --accept 200,429,999 --scheme https --scheme http --exclude '^https://naishadh\.tech' index.html online/index.html research/index.html research/calibration/index.html research/btfusevit/index.html research/lung-histopathology/index.html research/hgrl-atn/index.html notes/calibration-floor/index.html notes/duplicate-audit/index.html notes/lab-shift/index.html
           fail: false
 
       - name: Install smoke-test tools

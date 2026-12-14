@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8080/';
-const PAGES = ['', 'research/', 'research/calibration/', 'research/btfusevit/', 'research/lung-histopathology/', 'research/hgrl-atn/', 'notes/calibration-floor/', 'online/', '404.html'];
+const PAGES = ['', 'research/', 'research/calibration/', 'research/btfusevit/', 'research/lung-histopathology/', 'research/hgrl-atn/', 'notes/calibration-floor/', 'notes/duplicate-audit/', 'notes/lab-shift/', 'online/', '404.html'];
 const failures = [];
 const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
 const checkedLinks = new Map();
