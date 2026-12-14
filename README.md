@@ -1,6 +1,6 @@
 # Naishadh Vytla · Portfolio
 
-A personal site with a home page, a research section with one page per paper, and a short profile page. It uses near-black type on white (with a dark theme), Geist and Geist Mono, collapsible panels, and an animated wireframe illustration in the hero. The pages are plain HTML, CSS and JavaScript with no build step. One Netlify function powers the "Ask about my work" assistant.
+A personal site with a home page, a research section with one page per paper, and a short profile page. It uses near-black type on white (with a dark theme), Geist and Geist Mono, collapsible panels, and an animated wireframe illustration in the hero. The pages are plain HTML, CSS and JavaScript with no build step. Two Netlify functions power the "Ask about my work" assistant and the GitHub contribution calendar.
 
 Earlier versions of the site are in the git history: the single-column design up to `d4e194d`, and the comic-style design up to `f96441e`.
 
@@ -10,6 +10,7 @@ Earlier versions of the site are in the git history: the single-column design up
 netlify.toml                   Netlify settings: publish the root, no build, functions folder, security headers
 package.json                   The function's one dependency (@anthropic-ai/sdk), pinned in package-lock.json
 netlify/functions/ask.mjs      POST /api/ask: the assistant (Claude Sonnet 5.5 through ScaleMax)
+netlify/functions/github.mjs   GET /api/github: the last year of GitHub contributions, read from GitHub's public calendar
 netlify/lib/knowledge.mjs      Generated: the site's pages as plain text, the assistant's only source
 tools/build-knowledge.mjs      Regenerates netlify/lib/knowledge.mjs from the pages
 index.html                     Home: hero, selected work, project archive, about and experience, research list, assistant, contact
@@ -24,7 +25,8 @@ assets/                        Icons, social card, résumé PDF, and work/ scree
 resume/resume.tex              LaTeX source for the résumé PDF
 tools/social-card.html         Source for assets/social-card.png (render at 1200×630 and screenshot)
 tests/smoke.mjs                CI-only Playwright smoke test (not needed to run the site)
-tests/function.mjs             CI-only checks of the function's request handling (no key, no network)
+tests/function.mjs             CI-only checks of both functions (no key, no network)
+tests/github-live.mjs          CI-only read of the real GitHub calendar, to catch GitHub changing its page (warning only)
 .github/workflows/check.yml    Content, function and HTML checks, external-link report and smoke test on every push
 ```
 
@@ -34,10 +36,10 @@ Pages use relative links, so the site works from any folder; folder URLs such as
 
 ```bash
 python3 -m http.server 8000
-# open http://localhost:8000  (the assistant says it isn't available here, since there is no function)
+# open http://localhost:8000  (no functions here: the assistant says it isn't available, and the GitHub section stays hidden)
 ```
 
-To run the assistant too, use the Netlify CLI, which serves the pages and the function together:
+To run the assistant and the GitHub calendar too, use the Netlify CLI, which serves the pages and the functions together:
 
 ```bash
 npm install
@@ -79,6 +81,16 @@ If the address changes, update it in all of these places:
 
 After deploying, refresh the cached share preview with LinkedIn's Post Inspector.
 
+## The GitHub calendar ("On GitHub")
+
+A section between Selected work and About me shows the last year of contributions on GitHub as a grid of grey squares, the darkest for the busiest days. Narrow screens show only the latest weeks that fit. Hovering a day shows its count.
+
+- **Data:** `netlify/functions/github.mjs` reads the calendar GitHub shows on the profile (`https://github.com/users/naishadhvytla/contributions`; no token needed) and returns the days as JSON at `/api/github`. The darkness of each day is GitHub's own level for it.
+- **Freshness:** Netlify's CDN keeps each answer for six hours and may serve it for up to two more days while it refreshes, so the calendar is at most a few hours old and GitHub is asked only a few times a day. Visitors' browsers keep it for 15 minutes.
+- **If it breaks:** if GitHub can't be reached or changes its page, the function answers 502 and the home page hides the section; nothing else on the page is affected. CI's "Read the real GitHub calendar" step reads the live page on every push and warns when it no longer parses.
+- **What counts:** GitHub counts commits, pull requests, issues and reviews in public repositories. Turning on "Private contributions" in the profile's contribution settings adds private work as anonymous counts.
+- **Changing the account:** edit `USER` in `github.mjs`, and the profile path and link in the section in `index.html`.
+
 ### Releasing a change
 
 Bump the `?v=` value on `css/style.css` and `js/main.js` in every page so returning visitors get the new files.
@@ -118,6 +130,7 @@ cp resume.pdf ../assets/Naishadh_Vytla_Resume.pdf
 
 CI runs on every push:
 
-- `npm ci`, then `node tools/build-knowledge.mjs --check` (the assistant's text matches the pages) and `tests/function.mjs` (the function rejects wrong methods, other sites, bad input, oversized text, and a missing key).
+- `npm ci`, then `node tools/build-knowledge.mjs --check` (the assistant's text matches the pages) and `tests/function.mjs` (the assistant rejects wrong methods, other sites, bad input, oversized text, and a missing key; the GitHub function reads a copy of GitHub's calendar markup, rejects pages that don't match it, answers 502 when GitHub fails, and lets only good answers be cached).
+- `tests/github-live.mjs` reads the real GitHub calendar (warning only, since it depends on GitHub).
 - `html-validate` on every page (config in `.htmlvalidate.json`), and `lychee` for external links (warnings only).
-- `tests/smoke.mjs`, which loads every page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, a missing or extra h1, unnamed controls, sideways scrolling, a saved theme that isn't applied, internal links or #anchors that don't resolve, and serious axe accessibility violations. On the home page it also checks the illustration tabs and note, the project archive panel, the theme toggle, and the assistant: it answers `/api/ask` itself, then checks that answers render with only on-site links and no raw HTML, and that errors are shown.
+- `tests/smoke.mjs`, which loads every page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, a missing or extra h1, unnamed controls, sideways scrolling, a saved theme that isn't applied, internal links or #anchors that don't resolve, and serious axe accessibility violations. On the home page it also checks the illustration tabs and note, the project archive panel, the theme toggle, the GitHub calendar (drawn from a made-up year the test serves at `/api/github`, and hidden when that fails), and the assistant: it answers `/api/ask` itself, then checks that answers render with only on-site links and no raw HTML, and that errors are shown.

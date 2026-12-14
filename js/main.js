@@ -1,4 +1,4 @@
-/* Naishadh Vytla portfolio: theme toggle, the hero wireframe illustration, and the "Ask about my work" assistant. */
+/* Naishadh Vytla portfolio: theme toggle, the hero wireframe illustration, the GitHub calendar, and the "Ask about my work" assistant. */
 (() => {
   'use strict';
 
@@ -152,6 +152,91 @@
     }
     readColors(); resize();
     if (calmMQ.matches) still(); else { draw(0); schedule(); }
+  });
+
+  /* ---------- On GitHub ----------
+     Draws the contribution calendar from /api/github (a Netlify function that reads GitHub's public calendar),
+     fitting as many recent weeks as the width allows. The section stays hidden if the data can't be loaded. */
+  safe('github', () => {
+    const section = $('#github');
+    if (!section || !window.fetch) return;
+    const cal = $('#gh-cal'), grid = $('.cal-grid', cal), months = $('.cal-months', cal), tip = $('.cal-tip', cal);
+    const DAY = 864e5;
+    const fmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+    const LONG = { day: 'numeric', month: 'short', year: 'numeric' };
+    const count = (n) => `${n.toLocaleString('en-IN')} contribution${n === 1 ? '' : 's'}`;
+    const at = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+    const cells = [];
+    let today = 0, drawn = '';
+
+    function draw() {
+      const width = cal.clientWidth - 32;              // less the weekday labels
+      const total = cells.length / 7;
+      const weeks = Math.min(total, Math.max(13, Math.floor(width / 13)));
+      const gap = weeks >= 53 && width > 700 ? 4 : 3;
+      if (`${weeks}/${gap}` === drawn) return;
+      drawn = `${weeks}/${gap}`;
+      const shown = cells.slice(cells.length - weeks * 7);
+      cal.style.setProperty('--weeks', weeks);
+      cal.style.setProperty('--gap', gap + 'px');
+      grid.innerHTML = shown.map((c) => (c.n === null ? '<i class="is-empty"></i>'
+        : `<i data-l="${c.l}" data-n="${c.n}" data-d="${c.t}"${c.t === today ? ' class="is-today"' : ''}></i>`)).join('');
+      // A month's label sits over the first week that starts in it; a part-month at the left edge gives way.
+      const labels = [];
+      for (let w = 0; w < weeks; w++) {
+        const m = new Date(shown[w * 7].t).getUTCMonth();
+        if (w && m === new Date(shown[(w - 1) * 7].t).getUTCMonth()) continue;
+        const last = labels[labels.length - 1];
+        if (last && w - last.w < 3) { if (last.w === 0) labels.pop(); else continue; }
+        if (w <= weeks - 2) labels.push({ w, text: new Date(shown[w * 7].t).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' }) });
+      }
+      months.innerHTML = labels.map((l) => `<span style="left:${((l.w / weeks) * 100).toFixed(3)}%">${l.text}</span>`).join('');
+      const first = shown.find((c) => c.n !== null);
+      const sum = shown.reduce((s, c) => s + (c.n || 0), 0);
+      $('#gh-range').textContent = weeks === total ? `${fmt(first.t, LONG)} – ${fmt(today, LONG)}` : `Last ${weeks} weeks · ${count(sum)}`;
+    }
+
+    cal.addEventListener('pointerover', (e) => {
+      const c = e.target.closest('i[data-d]');
+      if (!c) { tip.hidden = true; return; }
+      const n = +c.dataset.n;
+      tip.innerHTML = `<b>${n ? count(n) : 'No contributions'}</b> · ${fmt(+c.dataset.d, { weekday: 'short', ...LONG })}`;
+      tip.hidden = false;
+      const a = c.getBoundingClientRect(), b = cal.getBoundingClientRect(), half = tip.offsetWidth / 2;
+      tip.style.left = Math.min(Math.max(a.left - b.left + a.width / 2, half), b.width - half) + 'px'; // stays inside the card
+      tip.style.top = (a.top - b.top) + 'px';
+    });
+    cal.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+    fetch('/api/github', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`GitHub calendar: HTTP ${res.status}`))))
+      .then((data) => {
+        const days = (Array.isArray(data && data.days) ? data.days : [])
+          .filter((d) => Array.isArray(d) && /^\d{4}-\d{2}-\d{2}$/.test(d[0])).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+        if (days.length < 7) throw new Error('GitHub calendar: no days');
+        const byDate = new Map(days.map((d) => [at(d[0]), d]));
+        const start = at(days[0][0]);
+        today = at(days[days.length - 1][0]);
+        // Whole weeks, Sunday to Saturday; days outside the year are left blank.
+        for (let t = start - new Date(start).getUTCDay() * DAY; t <= today + (6 - new Date(today).getUTCDay()) * DAY; t += DAY) {
+          const d = byDate.get(t);
+          const n = d ? Math.max(0, Math.round(+d[1]) || 0) : null;
+          const l = d ? (n === 0 ? 0 : /^[1-4]$/.test(String(d[2])) ? +d[2] : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4) : 0;
+          cells.push({ t, n, l });
+        }
+        const past = cells.filter((c) => c.n !== null);
+        const total = past.reduce((s, c) => s + c.n, 0);
+        const top = past.reduce((m, c) => (c.n > m.n ? c : m), past[0]);
+        $('#gh-note').textContent = `${count(total)} in the last year`;
+        cal.setAttribute('aria-label', `GitHub contribution calendar: ${count(total)} between ${fmt(start, LONG)} and ${fmt(today, LONG)}`
+          + (top.n ? `; the busiest day was ${fmt(top.t, LONG)}, with ${count(top.n)}.` : '.'));
+        section.hidden = false;
+        draw();
+        // Redraw on the next frame, so a resize never changes the observed box inside its own callback.
+        if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(draw)).observe(cal);
+        else window.addEventListener('resize', draw);
+      })
+      .catch((err) => console.warn(err.message || err));
   });
 
   /* ---------- Ask about my work ----------

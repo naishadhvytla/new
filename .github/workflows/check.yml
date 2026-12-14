@@ -20,8 +20,13 @@ jobs:
       - name: Assistant content matches the pages
         run: node tools/build-knowledge.mjs --check
 
-      - name: Function request checks
+      - name: Function checks
         run: node tests/function.mjs
+
+      # GitHub's calendar page is not an API and can change; this reads the real one so a change shows up here.
+      - name: Read the real GitHub calendar (warning only)
+        run: node tests/github-live.mjs
+        continue-on-error: true
 
       - name: Validate HTML
         run: npx --yes html-validate@9.4.1 index.html 404.html online/index.html research/index.html research/*/index.html notes/*/index.html
