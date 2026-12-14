@@ -16,7 +16,7 @@ tools/build-knowledge.mjs      Regenerates netlify/lib/knowledge.mjs from the pa
 index.html                     Home: hero, selected work, project archive, about and experience, research list, assistant, contact
 research/index.html            Research index
 research/<paper>/index.html    One write-up per paper: calibration, btfusevit, lung-histopathology, hgrl-atn
-notes/<note>/index.html        Short notes, listed under "Notes" in research/index.html: calibration-floor
+notes/<note>/index.html        Short notes, listed under "Notes" in research/index.html: calibration-floor, duplicate-audit, lab-shift
 online/index.html              Short profile page (linked as "Online profile")
 404.html                       Page Netlify serves for missing paths (uses root-relative links)
 css/style.css                  Colour tokens (light and dark), layout and components for every page
