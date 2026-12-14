@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212-7">
+<link rel="stylesheet" href="css/style.css?v=20261214-1">
 <script>
   // Light by default; apply a saved choice before first paint.
   try { if (localStorage.getItem('nv-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -153,6 +153,26 @@
     </details>
   </section>
 
+  <section class="section" id="github" aria-labelledby="github-h" hidden>
+    <div class="section-head"><h2 class="h2" id="github-h">On GitHub</h2><span class="section-note" id="gh-note"></span></div>
+    <div class="gh">
+      <div class="gh-head"><span class="mock-path"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>github.com/naishadhvytla</span><span class="mock-status">Updated daily</span></div>
+      <div class="gh-body">
+        <div class="cal" id="gh-cal" role="img" aria-label="GitHub contribution calendar">
+          <div class="cal-months" aria-hidden="true"></div>
+          <div class="cal-days" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+          <div class="cal-grid" aria-hidden="true"></div>
+          <div class="cal-tip" aria-hidden="true" hidden></div>
+        </div>
+        <div class="gh-foot">
+          <p class="gh-range" id="gh-range"></p>
+          <div class="gh-legend" aria-hidden="true"><span>Less</span><i></i><i></i><i></i><i></i><i></i><span>More</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="gh-links"><a class="arrow-link arrow-link--sm" href="https://github.com/naishadhvytla" target="_blank" rel="noopener">View profile on GitHub<span class="sr-only"> (opens in a new tab)</span><svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a></p>
+  </section>
+
   <section class="section" id="about" aria-labelledby="about-h">
     <div class="about">
       <div class="about-text">
@@ -263,6 +283,6 @@
     </div>
   </footer>
 </div>
-<script src="js/main.js?v=20261212-7"></script>
+<script src="js/main.js?v=20261214-1"></script>
 </body>
 </html>

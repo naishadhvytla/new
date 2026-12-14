@@ -9,16 +9,24 @@ const failures = [];
 const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
 const checkedLinks = new Map();
 
+// The static test server has no functions, so /api/github is answered with this year of made-up contributions.
+const GH_DAYS = Array.from({ length: 366 }, (_, i) => {
+  const n = i % 9 === 0 ? (i % 4) * 3 + 1 : i % 13 === 0 ? 12 : 0;
+  return [new Date(Date.UTC(2025, 11, 14) + i * 864e5).toISOString().slice(0, 10), n, n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4];
+});
+const GH = { user: 'naishadhvytla', total: GH_DAYS.reduce((s, d) => s + d[1], 0), days: GH_DAYS, fetched: '2026-12-14T06:00:00.000Z' };
+
 const browser = await chromium.launch();
 for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   for (const theme of ['light', 'dark']) {
     const ctx = await browser.newContext({ viewport: vp });
     // Seed the saved theme once per tab, so a reload keeps whatever the toggle chose.
     await ctx.addInitScript((t) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('nv-theme', t); sessionStorage.setItem('seeded', '1'); } } catch (e) {} }, theme);
+    await ctx.route('**/api/github', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(GH) }));
     const page = await ctx.newPage();
     let where = '';
-    let expectApiError = false; // set while the test deliberately makes /api/ask fail
-    const isExpected = (text) => expectApiError && /api\/ask|status of (503|429)/.test(text);
+    let expectApiError = false; // set while the test deliberately makes /api/ask or /api/github fail
+    const isExpected = (text) => expectApiError && /api\/(ask|github)|status of (502|503|429)/.test(text);
     page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error' && !isExpected(m.text() + (m.location()?.url || ''))) fail(where, `console error: ${m.text()}`); });
     page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400 && !isExpected(r.url())) fail(where, `HTTP ${r.status()} ${r.url()}`); });
@@ -81,6 +89,33 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     if (!(await page.isHidden('#illo-pop'))) fail(where, 'Escape did not close the illustration note');
     await page.click('.panel > summary');
     if (!(await page.evaluate(() => document.querySelector('.panel').open))) fail(where, 'project archive did not open');
+
+    // "On GitHub": drawn from the made-up year above; narrow screens show only the latest weeks.
+    const gh = await page.evaluate(() => {
+      const s = document.getElementById('github');
+      return {
+        hidden: s.hidden, days: s.querySelectorAll('.cal-grid i[data-d]').length, today: s.querySelectorAll('.cal-grid i.is-today').length,
+        months: s.querySelectorAll('.cal-months span').length, note: document.getElementById('gh-note').textContent,
+        range: document.getElementById('gh-range').textContent, label: document.getElementById('gh-cal').getAttribute('aria-label'),
+      };
+    });
+    if (gh.hidden) fail(where, 'GitHub section did not appear');
+    if (gh.note !== `${GH.total} contributions in the last year`) fail(where, `GitHub note reads "${gh.note}"`);
+    if (gh.today !== 1) fail(where, 'GitHub calendar does not mark today');
+    if (gh.months < (vp.width > 900 ? 11 : 3)) fail(where, `GitHub calendar has ${gh.months} month labels`);
+    if (vp.width > 900 ? gh.days !== GH_DAYS.length || !gh.range.includes('–') : !/^Last \d+ weeks · \d+ contributions$/.test(gh.range)) fail(where, `GitHub calendar shows ${gh.days} days, "${gh.range}"`);
+    if (!gh.label.startsWith(`GitHub contribution calendar: ${GH.total} contributions between`)) fail(where, `GitHub calendar label: ${gh.label}`);
+    await page.hover('#gh-cal .cal-grid i.is-today');
+    const tip = await page.evaluate(() => { const t = document.querySelector('#gh-cal .cal-tip'); return t.hidden ? '' : t.textContent; });
+    if (!/^(No contributions|\d+ contributions?) · Mon,? 14 Dec 2026$/.test(tip)) fail(where, `GitHub tooltip reads "${tip}"`);
+    // Without data (GitHub down, or no function on this copy of the site) the section stays out of the way.
+    expectApiError = true;
+    await page.route('**/api/github', (route) => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'GitHub could not be reached.' }) }));
+    await page.reload({ waitUntil: 'networkidle' });
+    if (!(await page.isHidden('#github'))) fail(where, 'GitHub section shown without data');
+    await page.unroute('**/api/github');
+    expectApiError = false;
+    await page.reload({ waitUntil: 'networkidle' });
 
     // "Ask about my work": the static test server has no function, so /api/ask is answered by the test.
     if (await page.isHidden('#ask')) fail(where, 'assistant section did not appear');
