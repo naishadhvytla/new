@@ -134,6 +134,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     if (ans.items !== 2 || ans.scripts !== 0 || !ans.text.includes('<script>')) fail(where, 'answer markdown not rendered safely');
     await page.getByRole('button', { name: 'Check fit for a role' }).click();
     if ((await page.getAttribute('#ask-input', 'maxlength')) !== '6000') fail(where, 'fit mode did not raise the length limit');
+    // The hero's illustration tabs share a style with the assistant's mode buttons, but must not change them.
+    await page.getByRole('button', { name: 'Retrieve' }).click();
+    if ((await page.getAttribute('[data-ask-mode="fit"]', 'aria-pressed')) !== 'true') fail(where, 'choosing an illustration tab unselected the assistant mode');
     await page.unroute('**/api/ask');
     expectApiError = true;
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The assistant isn’t set up yet.' }) }));

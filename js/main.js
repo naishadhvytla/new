@@ -34,7 +34,7 @@
     const canvas = $('#illo');
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext('2d');
-    const tabs = $$('.illo-tab');
+    const tabs = $$('.illo-tab[data-shape]'); // only the illustration's own tabs; the assistant's mode buttons share the style
     const label = $('#illo-name');
     const caption = $('#illo-caption');
 
