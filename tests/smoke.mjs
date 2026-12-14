@@ -79,6 +79,20 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     // Home page behaviour
     where = `${vp.width}px ${theme} home behaviour`;
     await page.goto(BASE, { waitUntil: 'networkidle' });
+    const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.id).join(' > '));
+    if (order !== 'work > research > about > github > ask') fail(where, `sections in the wrong order: ${order}`);
+    // The section nav stays on screen, fits on one line, and a section it jumps to isn't hidden under it.
+    await page.click('.home-nav a[href="#research"]');
+    await page.waitForFunction(() => Math.abs(document.getElementById('research').getBoundingClientRect().top - 72) < 4, null, { timeout: 3000 })
+      .catch(() => fail(where, 'the nav link did not bring Research to the top'));
+    const nav = await page.evaluate(() => {
+      const n = document.querySelector('.home-nav').getBoundingClientRect();
+      return { top: n.top, height: n.height, heading: document.getElementById('research-h').getBoundingClientRect().top };
+    });
+    if (nav.top !== 0) fail(where, 'the section nav scrolled away');
+    if (nav.height > 64) fail(where, `the section nav wraps (${nav.height}px tall)`);
+    if (nav.heading < nav.height) fail(where, 'the Research heading is hidden under the nav');
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('button', { name: 'Triage' }).click();
     await page.waitForTimeout(200);
     if ((await page.textContent('#illo-name')) !== 'Decision threshold · Illustration') fail(where, 'illustration tab did not switch its label');
@@ -155,15 +169,24 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.unroute('**/api/ask');
 
     const other = theme === 'dark' ? 'light' : 'dark';
-    await page.click('.hero-top [data-theme-toggle]');
+    await page.click('.home-nav [data-theme-toggle]');
     await page.waitForTimeout(400); // the other theme's screenshot starts loading here
     if ((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) !== other) fail(where, 'theme toggle did not switch the theme');
     await page.reload({ waitUntil: 'networkidle' });
     if ((await page.evaluate(() => document.documentElement.dataset.theme || 'light')) !== other) fail(where, 'theme choice was not kept after a reload');
-    const label = await page.getAttribute('.hero-top [data-theme-toggle]', 'aria-label');
+    const label = await page.getAttribute('.home-nav [data-theme-toggle]', 'aria-label');
     if (label !== `Switch to ${theme} theme`) fail(where, `theme toggle label is "${label}"`);
     await ctx.close();
   }
+}
+// With no saved choice, the site follows the system's light or dark setting.
+for (const scheme of ['dark', 'light']) {
+  const ctx = await browser.newContext({ colorScheme: scheme });
+  const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  const shown = await page.evaluate(() => document.documentElement.dataset.theme || 'light');
+  if (shown !== scheme) fail(`system ${scheme}`, `with no saved choice the page is ${shown}`);
+  await ctx.close();
 }
 await browser.close();
 
