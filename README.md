@@ -83,7 +83,7 @@ After deploying, refresh the cached share preview with LinkedIn's Post Inspector
 
 ## The GitHub calendar ("On GitHub")
 
-A section between Selected work and About me shows the last year of contributions on GitHub as a grid of grey squares, the darkest for the busiest days. Narrow screens show only the latest weeks that fit. Hovering a day shows its count.
+A section between About me and the assistant shows the last year of contributions on GitHub as a grid of grey squares, the darkest for the busiest days. Narrow screens show only the latest weeks that fit. Hovering a day shows its count.
 
 - **Data:** `netlify/functions/github.mjs` reads the calendar GitHub shows on the profile (`https://github.com/users/naishadhvytla/contributions`; no token needed) and returns the days as JSON at `/api/github`. The darkness of each day is GitHub's own level for it.
 - **Freshness:** Netlify's CDN keeps each answer for six hours and may serve it for up to two more days while it refreshes, so the calendar is at most a few hours old and GitHub is asked only a few times a day. Visitors' browsers keep it for 15 minutes.
@@ -97,6 +97,7 @@ Bump the `?v=` value on `css/style.css` and `js/main.js` in every page so return
 
 ## Editing content
 
+- **Home page order:** hero, Selected work, Research, About me, On GitHub, then the assistant. A bar at the top of the home page stays in view with links to Work, Research, About, Ask and the résumé; Ask shows only once the assistant has loaded. The role line under the name is the `hero-role` paragraph.
 - **Selected work cards:** each is an `<article class="card">` in `index.html`. The two top cards show illustrative UI windows (`.mock`), labelled "Illustrative preview"; the wide card shows screenshots from `assets/work/` (one for each theme).
 - **Project archive, experience, recognition:** `<details>` panels in `index.html`. Each row is a few lines of HTML; copy one and change the text.
 - **Research:** add or update a paper in three places: its page under `research/<paper>/`, its row in `research/index.html`, and its row in the Research list on the home page. Every figure on those pages comes from the final manuscripts; keep it that way as revisions come in.
@@ -120,7 +121,7 @@ cp resume.pdf ../assets/Naishadh_Vytla_Resume.pdf
 
 ## Design notes
 
-- **Colour:** every colour is a token at the top of `css/style.css`. The site starts in light; the toggle switches to dark and the choice is remembered. Research pages use a slightly warm grey text palette and an amber kicker.
+- **Colour:** every colour is a token at the top of `css/style.css`. The site follows the visitor's system setting (light or dark) until they use the toggle; that choice is then remembered. Research pages use a slightly warm grey text palette and an amber kicker.
 - **Type:** Geist for text, Geist Mono for dates, labels, tabs and tags.
 - **Hero illustration:** a wireframe surface drawn on a canvas. The Calibrate, Retrieve and Triage tabs reshape it; the info button says it is an illustration, not data. It pauses off screen and holds still when the visitor has reduced motion turned on.
 - **Motion:** a short load-in on the hero text. Nothing is hidden waiting for a scroll.
@@ -133,4 +134,4 @@ CI runs on every push:
 - `npm ci`, then `node tools/build-knowledge.mjs --check` (the assistant's text matches the pages) and `tests/function.mjs` (the assistant rejects wrong methods, other sites, bad input, oversized text, and a missing key; the GitHub function reads a copy of GitHub's calendar markup, rejects pages that don't match it, answers 502 when GitHub fails, and lets only good answers be cached).
 - `tests/github-live.mjs` reads the real GitHub calendar (warning only, since it depends on GitHub).
 - `html-validate` on every page (config in `.htmlvalidate.json`), and `lychee` for external links (warnings only).
-- `tests/smoke.mjs`, which loads every page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, a missing or extra h1, unnamed controls, sideways scrolling, a saved theme that isn't applied, internal links or #anchors that don't resolve, and serious axe accessibility violations. On the home page it also checks the illustration tabs and note, the project archive panel, the theme toggle, the GitHub calendar (drawn from a made-up year the test serves at `/api/github`, and hidden when that fails), and the assistant: it answers `/api/ask` itself, then checks that answers render with only on-site links and no raw HTML, and that errors are shown.
+- `tests/smoke.mjs`, which loads every page at 390 and 1440 px in light and dark. It fails on console errors, failed requests, duplicate ids, a missing or extra h1, unnamed controls, sideways scrolling, a saved theme that isn't applied, a system dark or light setting that isn't followed when nothing is saved, internal links or #anchors that don't resolve, and serious axe accessibility violations. On the home page it also checks the section order, the top bar (it stays at the top and a link lands its section just below it), the illustration tabs and note (and that they leave the assistant's mode buttons alone), the project archive panel, the theme toggle, the GitHub calendar (drawn from a made-up year the test serves at `/api/github`, and hidden when that fails), and the assistant: it answers `/api/ask` itself, then checks that answers render with only on-site links and no raw HTML, and that errors are shown.
