@@ -10,7 +10,7 @@
   // One failing block must not take the rest of the page down with it.
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error(`[${name}]`, e); } };
 
-  /* ---------- Theme (light by default; a choice is remembered) ---------- */
+  /* ---------- Theme (follows the system setting until the visitor chooses; a choice is remembered) ---------- */
   const themeListeners = [];
   const isDark = () => root.dataset.theme === 'dark';
   function syncTheme() {
@@ -25,6 +25,15 @@
       try { localStorage.setItem('nv-theme', isDark() ? 'dark' : 'light'); } catch (e) { /* storage blocked */ }
       syncTheme();
     }));
+    // With no saved choice, keep following the system if it switches between light and dark.
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    onMQ(systemDark, () => {
+      let saved = null;
+      try { saved = localStorage.getItem('nv-theme'); } catch (e) { /* storage blocked */ }
+      if (saved) return;
+      if (systemDark.matches) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      syncTheme();
+    });
     syncTheme();
   });
 
