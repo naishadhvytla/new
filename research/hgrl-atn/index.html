@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../../css/style.css?v=20261215-1">
+<link rel="stylesheet" href="../../css/style.css?v=20261215-2">
 <script>
   // Follow the system's light or dark setting unless the visitor chose a theme here; apply it before first paint.
   (function () { var t = null; try { t = localStorage.getItem('nv-theme'); } catch (e) {}
@@ -64,6 +64,7 @@
   <li>A two-level policy separates choosing a navigation regime from continuous control, trained end to end with the perception and trust modules.</li>
   <li>A digital-twin module predicts next-state dynamics to support anticipatory decisions.</li>
 </ul>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/hgrl-atn/fig-1.webp" width="1472" height="843" alt="Architecture diagram: GPS, IMU, camera, LiDAR and UAV-state inputs each pass through a sensor encoder; a graph fusion network combines the features; a trust and detection module outputs trust scores, uncertainty and attack detection; a decision module separates high-level decisions from low-level control; and a dynamics model predicts the next state." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 1 in the manuscript.</span> The HGRL-ATN framework: (a) sensor encoding, (b) graph fusion, (c) trust and detection, (d) hierarchical decision, and (e) the digital-twin dynamics model.</figcaption></figure>
 <h2>What we found</h2>
 <div class="table-scroll"><table class="facts-table"><tbody>
   <tr><th scope="row">Spoofing-detection accuracy</th><td>97.0%</td></tr>
@@ -72,6 +73,7 @@
   <tr><th scope="row">Representative baselines, as reported</th><td>82.3–90.4%</td></tr>
 </tbody></table></div>
 <p>Evaluated on a synthetic UAV dataset, the VeReMi benchmark and CARLA-generated scenarios. Ablation shows that graph fusion and trust estimation are the main contributors, and trajectory analysis shows much smaller path deviation under active spoofing.</p>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/hgrl-atn/fig-6.webp" width="982" height="745" alt="Line chart of a UAV path over 100 m. The spoofed trajectory drifts up to about 12 m from the ground truth, while the trajectory corrected by HGRL-ATN stays within about 3 m of it." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 6 in the manuscript.</span> Trajectory comparison under GPS spoofing: the ground truth, the spoofed trajectory and the trajectory corrected by HGRL-ATN.</figcaption></figure>
 <h2>My part</h2>
 <p>I prepared the manuscript across three journal templates. The paper credits me, with R. Konari, with software, data curation, validation, investigation and visualization.</p>
 <h2>Status</h2>
@@ -96,6 +98,6 @@
   </nav>
 </footer>
 </div>
-<script src="../../js/main.js?v=20261215-1"></script>
+<script src="../../js/main.js?v=20261215-2"></script>
 </body>
 </html>

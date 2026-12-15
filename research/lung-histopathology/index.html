@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../../css/style.css?v=20261215-1">
+<link rel="stylesheet" href="../../css/style.css?v=20261215-2">
 <script>
   // Follow the system's light or dark setting unless the visitor chose a theme here; apply it before first paint.
   (function () { var t = null; try { t = localStorage.getItem('nv-theme'); } catch (e) {}
@@ -59,6 +59,7 @@
 <p>Networks that label lung tissue slides almost perfectly on one collection often lose much of that accuracy when the slides come from a different laboratory, scanner or staining protocol. This paper measures that gap, and asks whether the model’s own uncertainty estimates warn you about it.</p>
 <h2>Setup</h2>
 <p>An ImageNet-pretrained EfficientNet-B0 separates three classes: adenocarcinoma, squamous cell carcinoma and normal tissue. It is trained only on LC25000 and tested, without any adaptation, on the independently collected LungHist700. We compare two inference modes of the same trained weights: a single deterministic softmax pass, and Monte Carlo dropout.</p>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/lung-histopathology/fig-1.webp" width="1561" height="1042" alt="Pipeline diagram: LC25000 and LungHist700 slides are preprocessed and passed to a pretrained EfficientNet-B0 with a three-class head (adenocarcinoma, squamous cell carcinoma, normal). Inference branches into a single softmax pass and Monte Carlo dropout over T passes, and both are evaluated on the LC25000 test set and on LungHist700." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 1 in the manuscript.</span> The pipeline: data preparation, EfficientNet-B0 fine-tuning, softmax and Monte Carlo dropout inference, and testing on LC25000 and LungHist700.</figcaption></figure>
 <h2>What we found</h2>
 <div class="table-scroll"><table class="facts-table"><tbody>
   <tr><th scope="row">Accuracy on LC25000, softmax / MC dropout</th><td>99.47% / 99.87%</td></tr>
@@ -68,6 +69,7 @@
   <tr><th scope="row">ECE with MC dropout, LC25000 → LungHist700</th><td>0.0011 → 0.487</td></tr>
 </tbody></table></div>
 <p>Uncertainty estimation by itself does not repair the harm done by a change of data source. Many external errors are made with high confidence, the t-SNE and UMAP plots show the class clusters merging on LungHist700, and Grad-CAM exposes confident calls that rest on weakly diagnostic regions. Near-perfect source accuracy should not be mistaken for reliability.</p>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/lung-histopathology/fig-5.webp" width="1433" height="1055" alt="Four charts. On LC25000 the reliability curve follows the diagonal at high confidence; on LungHist700 accuracy stays between about 0.2 and 0.65 while confidence runs up to 1.0. In the confidence histograms, almost every LC25000 prediction sits near 1.0; LungHist700 confidences spread lower, but the tallest bar is still at 1.0." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 5 in the manuscript.</span> Calibration of the softmax model. Top: reliability diagrams, observed accuracy per confidence bin, with perfect calibration dashed. Bottom: histograms of the top-class probability on LC25000 and LungHist700.</figcaption></figure>
 <h2>My part</h2>
 <p>I built the model and worked on preparing the manuscript. The paper credits me, with B. Kondreddy, with software, data curation, validation, investigation and visualization.</p>
 <h2>Status</h2>
@@ -92,6 +94,6 @@
   </nav>
 </footer>
 </div>
-<script src="../../js/main.js?v=20261215-1"></script>
+<script src="../../js/main.js?v=20261215-2"></script>
 </body>
 </html>

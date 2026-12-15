@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../../css/style.css?v=20261215-1">
+<link rel="stylesheet" href="../../css/style.css?v=20261215-2">
 <script>
   // Follow the system's light or dark setting unless the visitor chose a theme here; apply it before first paint.
   (function () { var t = null; try { t = localStorage.getItem('nv-theme'); } catch (e) {}
@@ -63,6 +63,7 @@
   <li>Three-phase training: a head-only warm-up, four-tier discriminative fine-tuning with asymmetric focal loss in bf16 mixed precision, then stochastic weight averaging.</li>
   <li>Inference with 14-view test-time augmentation and temperature scaling fitted on a held-out validation split.</li>
 </ul>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/btfusevit/fig-2.webp" width="1512" height="821" alt="Pipeline diagram: a 384 × 384 MRI is cut into patches and tokens, passed through 12 Transformer encoder layers, and the [CLS] token feeds an MLP head that narrows 768 features to 512, 256 and 4. The calibrated posterior favours glioma, and a Grad-CAM++ overlay shows the evidence." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 2 in the manuscript.</span> BTFuseViT end to end. A ViT-Base/16 turns a 384 × 384 MRI into 577 tokens of 768 dimensions (576 patches and [CLS]), passes them through 12 pre-LN encoder layers with 12 attention heads, and feeds the [CLS] token to a three-layer MLP head with progressive dropout. The posterior is temperature-scaled on validation data and averaged over 14 test-time views; Grad-CAM++ draws the evidence map. 86.6M parameters in all.</figcaption></figure>
 <h2>The duplicate audit</h2>
 <p>An all-pairs duplicate audit showed that <strong>73.7% of the Nickparvar test images</strong> and 65.3% of the BRISC test images have a copy or closely related image in the training data, and that 65.2% of a Bangladeshi test set (PMRAM) reuses public images. We removed every training image linked to a test image and made all training decisions on a separate, patient-grouped validation split.</p>
 <h2>What we found</h2>
@@ -74,7 +75,9 @@
   <tr><th scope="row">Accuracy on Nickparvar with every traceable test patient left out of training</th><td>84.06%</td></tr>
   <tr><th scope="row">Expected calibration error on Nickparvar</th><td>1.13%</td></tr>
 </tbody></table></div>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/btfusevit/fig-4.webp" width="1537" height="572" alt="Three confusion matrices over glioma, meningioma, pituitary tumor and no tumor. Most counts lie on the diagonal. The largest errors are gliomas called meningioma (23) or no tumor (20) on Nickparvar, and meningiomas called no tumor on BRISC (9) and PMRAM (15)." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 4 in the manuscript.</span> Confusion matrices of the full pipeline on the Nickparvar (1,600 images), BRISC (1,000) and PMRAM (1,505) test sets. Cells show counts; shading shows the rate within each true class.</figcaption></figure>
 <p>Controlled ablations attributed significant gains to White Stripe normalization on every test set, and to the LGG crops on Nickparvar and PMRAM. Weight averaging and test-time augmentation had no significant effect; temperature scaling improved calibration. Grad-CAM++ maps did not localize tumors against expert masks, and a probe showed the model uses MRI-sequence shortcuts.</p>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/btfusevit/fig-8.webp" width="1535" height="1232" alt="A grid of 12 brain MRIs, four per tumor class, overlaid with Grad-CAM++ heat maps, a white outline of the expert tumor mask and a cross at each map’s peak. The peak lands inside the mask in only 2 of the 12 images, and at most 9% of a map’s mass falls inside the mask." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 8 in the manuscript.</span> Grad-CAM++ maps of the full model for 12 randomly chosen, correctly classified BRISC test images, four per tumor class. White contour: the expert tumor mask; cross: the map’s maximum. Each title gives the pointing-game result (hit or miss) and E, the share of the map’s in-head mass that falls inside the mask.</figcaption></figure>
 <p>These are benchmark results, not evidence of clinical validity. Generalization to new patients and sites is not established, and the numbers can’t be ranked against published ensembles, which were measured without a duplicate screen.</p>
 <h2>My part</h2>
 <p>I developed the ViT-B/16 classifier, benchmarked EVA-02, Swin and SigLIP backbones before we settled on the final architecture, added the Grad-CAM++ explanations, and took the manuscript through more than ten revision cycles. The paper credits me with software, data curation, validation, investigation and visualization.</p>
@@ -100,6 +103,6 @@
   </nav>
 </footer>
 </div>
-<script src="../../js/main.js?v=20261215-1"></script>
+<script src="../../js/main.js?v=20261215-2"></script>
 </body>
 </html>
