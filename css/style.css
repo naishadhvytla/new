@@ -26,6 +26,8 @@
   --new-fg: #8a3c0c;
   --ok-bg: #dcfce7;
   --ok-fg: #14532d;
+  --live: #16a34a;
+  --live-ring: rgb(22 163 74 / .16);
 
   --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -37,7 +39,7 @@
 :root[data-theme="dark"] {
   --bg: #0a0a0a;
   --fg: #f5f5f5;
-  --muted: #aaaaaa;
+  --muted: #b8b8b8;
   --line: #292929;
   --soft: #111111;
   --dot: rgb(255 255 255 / .07);
@@ -57,6 +59,8 @@
   --new-fg: #fcd34d;
   --ok-bg: #0f2a17;
   --ok-fg: #86efac;
+  --live: #4ade80;
+  --live-ring: rgb(74 222 128 / .16);
   color-scheme: dark;
 }
 
@@ -138,6 +142,8 @@ button { font: inherit; color: inherit; }
 .hero-text { min-width: 0; }
 .hero h1 { font-size: 3.5rem; line-height: 1.08; font-weight: 600; letter-spacing: -.06em; text-wrap: balance; }
 .hero-role { margin-top: 12px; font-size: 1.25rem; line-height: 1.4; font-weight: 560; letter-spacing: -.02em; }
+.hero-status { margin-top: 10px; display: flex; align-items: flex-start; gap: 8px; font: 500 .75rem/1.45 var(--mono); color: var(--muted); }
+.status-dot { flex: none; width: 7px; height: 7px; margin-top: .45em; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 3px var(--live-ring); }
 .hero-lede { margin-top: 18px; max-width: 26rem; font-size: 1.125rem; line-height: 1.65; color: var(--muted); }
 .hero-links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
@@ -191,6 +197,11 @@ button { font: inherit; color: inherit; }
 .card-title { margin-top: 6px; font-size: 1.8125rem; line-height: 1.12; font-weight: 620; letter-spacing: -.06em; text-wrap: balance; }
 .card-desc { margin-top: 12px; max-width: 28rem; font-size: .9375rem; line-height: 1.55; color: var(--muted); }
 .card-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.card-stats { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 28rem; padding-top: 16px; border-top: 1px solid var(--line); }
+.card-stats p { display: flex; flex-direction: column; }
+.card-stats .k { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg); }
+.card-stats b { margin-top: 4px; font-size: 1.75rem; line-height: 1.1; font-weight: 560; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.card-stats .d { margin-top: 4px; font-size: .75rem; line-height: 1.5; color: var(--muted); }
 
 .card--wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 54%) minmax(0, 1fr); }
 .card--wide .card-shot {
@@ -312,10 +323,14 @@ details[open] > summary .chev { rotate: 180deg; }
 /* Contact footer */
 .contact { margin-top: 0; padding: 44px 0 0; border-top: 1px solid var(--line); }
 .contact-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
-.mail { margin-top: 12px; display: inline-flex; align-items: center; gap: 10px; font-size: 1.0625rem; line-height: 1.6; overflow-wrap: anywhere; }
+.mail { display: inline-flex; align-items: center; gap: 10px; font-size: 1.0625rem; line-height: 1.6; overflow-wrap: anywhere; }
 .mail .icon { width: 17px; height: 17px; }
 .mail .icon--arrow { width: 13px; height: 13px; transition: transform .25s var(--ease); }
 .mail:hover .icon--arrow { transform: translate(2px, -2px); }
+.mail-row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.copy-mail { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font: 500 .6875rem/1.4 var(--mono); }
+.copy-mail:hover { color: var(--fg); border-color: var(--muted); }
+.copy-mail .icon { width: 13px; height: 13px; }
 .contact-links { display: grid; gap: 4px; padding-top: 8px; }
 .contact-base { margin-top: 40px; padding: 18px 0 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .contact-base small { font: 500 .6875rem/1.4 var(--mono); color: var(--muted); }
@@ -327,6 +342,7 @@ details[open] > summary .chev { rotate: 180deg; }
 .brand { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.02em; }
 .site-nav { display: flex; align-items: center; gap: 4px 22px; flex-wrap: wrap; font-size: .75rem; }
 .site-nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.site-nav a .icon { display: inline-block; width: 11px; height: 11px; margin-left: 3px; vertical-align: -1px; }
 .site-nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
 .site-nav .theme-toggle { width: 34px; height: 34px; margin: -6px -6px -6px 0; }
 .site-nav .theme-toggle .icon { width: 16px; height: 16px; }
@@ -479,49 +495,14 @@ details[open] > summary .chev { rotate: 180deg; }
   .reveal { animation: none; }
 }
 
-/* ---------- Ask about my work ---------- */
+/* ---------- Section notes (right-aligned small print beside a section heading) ---------- */
 .section-note { font: 500 .6875rem/1.45 var(--mono); color: var(--muted); text-align: right; }
-.ask { max-width: 760px; }
-.ask-form { margin-top: 18px; }
-.ask-label { display: block; margin-bottom: 8px; font-size: .8125rem; font-weight: 600; }
-.ask-form textarea {
-  display: block; width: 100%; resize: vertical; min-height: 56px; padding: 12px 14px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
-  font: 400 .9375rem/1.55 var(--sans);
-}
-.ask-form textarea::placeholder { color: var(--muted); }
-.ask-form textarea:focus { outline: 2px solid var(--fg); outline-offset: 1px; border-color: transparent; }
-.ask-row { margin-top: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
-.ask-hint { max-width: 32rem; font-size: .75rem; line-height: 1.6; color: var(--muted); }
-.ask-send {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
-  border: 0; border-radius: 6px; background: var(--invert-bg); color: var(--invert-fg); cursor: pointer;
-  font: 500 .8125rem/1.4 var(--sans);
-}
-.ask-send .icon { width: 13px; height: 13px; }
-.ask-send:disabled { opacity: .55; cursor: progress; }
-.ask-examples { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-.ask-chip { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font: 400 .75rem/1.4 var(--sans); }
-.ask-chip:hover { color: var(--fg); border-color: var(--muted); }
-.ask-answer { margin-top: 22px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
-.ask-answer > * + * { margin-top: 10px; }
-.ask-answer p, .ask-answer li { font-size: .9375rem; line-height: 1.7; }
-.ask-answer ul { display: grid; gap: 6px; }
-.ask-answer li { position: relative; padding-left: 16px; }
-.ask-answer li::before { content: ""; position: absolute; left: 2px; top: .85em; width: 6px; height: 1px; background: var(--muted); }
-.ask-answer a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
-.ask-answer a:hover { text-decoration-color: currentColor; }
-.ask-answer .ask-status { font: 500 .6875rem/1.45 var(--mono); color: var(--muted); }
-.ask-answer .ask-error { color: var(--fg); }
-.ask-answer[aria-busy="true"] .ask-status::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4, end) infinite; }
-@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 @media (max-width: 640px) {
   .section-head:has(.section-note) { flex-direction: column; align-items: flex-start; }
   .section-note { text-align: left; }
-  .ask-row { flex-direction: column; }
 }
 
-/* ---------- On GitHub: the contribution calendar (drawn by main.js from /api/github) ---------- */
+/* ---------- On GitHub: the contribution calendar (drawn by main.js from data/github.json) ---------- */
 /* Grey shades, lightest to darkest; the work-card figures use them too. */
 :root { --l0: #ececec; --l1: #cfcfcf; --l2: #a3a3a3; --l3: #616161; --l4: #111111; }
 :root[data-theme="dark"] { --l0: #1b1b1b; --l1: #3b3b3b; --l2: #6e6e6e; --l3: #adadad; --l4: #f5f5f5; }

@@ -11,7 +11,7 @@ const failures = [];
 const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
 const checkedLinks = new Map();
 
-// The static test server has no functions, so /api/github is answered with this year of made-up contributions.
+// The deploy workflow writes data/github.json; here the test answers it with this year of made-up contributions.
 const GH_DAYS = Array.from({ length: 366 }, (_, i) => {
   const n = i % 9 === 0 ? (i % 4) * 3 + 1 : i % 13 === 0 ? 12 : 0;
   return [new Date(Date.UTC(2025, 11, 14) + i * 864e5).toISOString().slice(0, 10), n, n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4];
@@ -21,14 +21,14 @@ const GH = { user: 'naishadhvytla', total: GH_DAYS.reduce((s, d) => s + d[1], 0)
 const browser = await chromium.launch();
 for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   for (const theme of ['light', 'dark']) {
-    const ctx = await browser.newContext({ viewport: vp });
+    const ctx = await browser.newContext({ viewport: vp, permissions: ['clipboard-read', 'clipboard-write'] });
     // Seed the saved theme once per tab, so a reload keeps whatever the toggle chose.
     await ctx.addInitScript((t) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('nv-theme', t); sessionStorage.setItem('seeded', '1'); } } catch (e) {} }, theme);
-    await ctx.route('**/api/github', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(GH) }));
+    await ctx.route('**/data/github.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(GH) }));
     const page = await ctx.newPage();
     let where = '';
-    let expectApiError = false; // set while the test deliberately makes /api/ask or /api/github fail
-    const isExpected = (text) => expectApiError && /api\/(ask|github)|status of (502|503|429)/.test(text);
+    let expectApiError = false; // set while the test deliberately takes the calendar file away
+    const isExpected = (text) => expectApiError && /data\/github\.json|status of 404/.test(text);
     page.on('pageerror', (e) => fail(where, `page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error' && !isExpected(m.text() + (m.location()?.url || ''))) fail(where, `console error: ${m.text()}`); });
     page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400 && !isExpected(r.url())) fail(where, `HTTP ${r.status()} ${r.url()}`); });
@@ -109,7 +109,18 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     where = `${vp.width}px ${theme} home behaviour`;
     await page.goto(BASE, { waitUntil: 'networkidle' });
     const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.id).join(' > '));
-    if (order !== 'work > research > about > github > ask') fail(where, `sections in the wrong order: ${order}`);
+    if (order !== 'work > research > about > github') fail(where, `sections in the wrong order: ${order}`);
+    // Review fixes: availability line, Triage's own numbers, the résumé link's icon, and no trace of the old assistant.
+    const home = await page.evaluate(() => ({
+      status: document.querySelector('.hero-status')?.textContent.trim(),
+      stats: [...document.querySelectorAll('.card--wide .card-stats b')].map((b) => b.textContent),
+      resume: [...document.querySelectorAll('.home-nav a[href$=".pdf"]')].map((a) => [a.textContent.includes('↗'), !!a.querySelector('svg.icon')]),
+      ask: !!document.querySelector('#ask, [data-ask-link], [data-ask-mode]'),
+    }));
+    if (home.status !== 'Open to AI/ML engineering and research roles · Graduating 2027') fail(where, `availability line reads "${home.status}"`);
+    if (home.stats.join(' ') !== '14.7% 3.1%') fail(where, `Triage card numbers: ${home.stats}`);
+    if (home.resume.length !== 1 || home.resume[0][0] || !home.resume[0][1]) fail(where, 'the nav résumé link should use the arrow icon, not a ↗ glyph');
+    if (home.ask) fail(where, 'leftover assistant markup');
     // The work-card figures: 240 experiments with 14 filled (calibration, Table 3), and audit bars as long as their numbers say (BTFuseViT, Table 7).
     const figs = await page.evaluate(() => ({
       squares: document.querySelectorAll('.waf-row i').length,
@@ -163,51 +174,26 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.hover('#gh-cal .cal-grid i.is-today');
     const tip = await page.evaluate(() => { const t = document.querySelector('#gh-cal .cal-tip'); return t.hidden ? '' : t.textContent; });
     if (!/^(No contributions|\d+ contributions?) · Mon,? 14 Dec 2026$/.test(tip)) fail(where, `GitHub tooltip reads "${tip}"`);
-    // Without data (GitHub down, or no function on this copy of the site) the section stays out of the way.
+    // Without the file (a deploy that couldn't read GitHub, or a local copy) the section stays out of the way.
     expectApiError = true;
-    await page.route('**/api/github', (route) => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'GitHub could not be reached.' }) }));
+    await page.route('**/data/github.json', (route) => route.fulfill({ status: 404, contentType: 'text/html', body: 'Not found' }));
     await page.reload({ waitUntil: 'networkidle' });
     if (!(await page.isHidden('#github'))) fail(where, 'GitHub section shown without data');
-    await page.unroute('**/api/github');
+    await page.unroute('**/data/github.json');
     expectApiError = false;
     await page.reload({ waitUntil: 'networkidle' });
 
-    // "Ask about my work": the static test server has no function, so /api/ask is answered by the test.
-    if (await page.isHidden('#ask')) fail(where, 'assistant section did not appear');
-    await page.route('**/api/ask', (route) => route.fulfill({
-      status: 200, contentType: 'text/plain; charset=utf-8',
-      body: 'He built the ViT-B/16 classifier on [BTFuseViT](https://naishadh.tech/research/btfusevit/).\n\n- one\n- two <script>x</script> [elsewhere](https://example.com/)',
-    }));
-    await page.getByRole('button', { name: 'What did he do on BTFuseViT?' }).click();
-    await page.waitForSelector('#ask-answer[aria-busy="false"]', { timeout: 5000 }).catch(() => fail(where, 'assistant answer never finished'));
-    const ans = await page.evaluate(() => {
-      const a = document.getElementById('ask-answer');
-      return { links: [...a.querySelectorAll('a')].map((x) => x.getAttribute('href')), items: a.querySelectorAll('li').length, scripts: a.querySelectorAll('script').length, text: a.textContent };
-    });
-    if (!ans.links.includes('/research/btfusevit/')) fail(where, `answer link not rendered: ${ans.links}`);
-    if (ans.links.some((h) => h.includes('example.com'))) fail(where, 'answer kept a link to another site');
-    if (ans.items !== 2 || ans.scripts !== 0 || !ans.text.includes('<script>')) fail(where, 'answer markdown not rendered safely');
-    await page.getByRole('button', { name: 'Check fit for a role' }).click();
-    if ((await page.getAttribute('#ask-input', 'maxlength')) !== '6000') fail(where, 'fit mode did not raise the length limit');
-    // The hero's illustration tabs share a style with the assistant's mode buttons, but must not change them.
-    await page.getByRole('button', { name: 'Retrieve' }).click();
-    if ((await page.getAttribute('[data-ask-mode="fit"]', 'aria-pressed')) !== 'true') fail(where, 'choosing an illustration tab unselected the assistant mode');
-    await page.unroute('**/api/ask');
-    expectApiError = true;
-    await page.route('**/api/ask', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'The assistant isn’t set up yet.' }) }));
-    await page.fill('#ask-input', 'Senior ML engineer, PyTorch, RAG.');
-    await page.click('#ask-send');
-    await page.waitForSelector('#ask-answer .ask-error', { timeout: 5000 }).catch(() => fail(where, 'assistant error not shown'));
-    await page.waitForTimeout(100);
-    // Netlify's own rate limiter answers 429 with no JSON body; the page must say what happened.
-    await page.unroute('**/api/ask');
-    await page.route('**/api/ask', (route) => route.fulfill({ status: 429, contentType: 'text/html', body: '<html><body>Too Many Requests</body></html>' }));
-    await page.click('#ask-send');
-    await page.waitForFunction(() => /your network/.test(document.querySelector('#ask-answer .ask-error')?.textContent || ''), null, { timeout: 5000 })
-      .catch(async () => fail(where, `rate-limit message unclear: ${await page.textContent('#ask-answer')}`));
-    await page.waitForTimeout(100);
-    expectApiError = false;
-    await page.unroute('**/api/ask');
+    // Copy email: the button appears, copies the address, and says so (to screen readers too).
+    if (await page.isHidden('[data-copy]')) fail(where, 'copy-email button did not appear');
+    else {
+      await page.click('[data-copy]');
+      await page.waitForTimeout(150);
+      const copy = await page.evaluate(async () => ({
+        clip: await navigator.clipboard.readText(), label: document.querySelector('[data-copy-label]').textContent,
+        status: document.querySelector('[data-copy-status]').textContent, mail: document.querySelector('.mail').getAttribute('href'),
+      }));
+      if (`mailto:${copy.clip}` !== copy.mail || copy.label !== 'Copied' || copy.status !== 'Email address copied') fail(where, `copy email: ${JSON.stringify(copy)}`);
+    }
 
     const other = theme === 'dark' ? 'light' : 'dark';
     await page.click('.home-nav [data-theme-toggle]');

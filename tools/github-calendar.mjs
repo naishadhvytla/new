@@ -1,20 +1,13 @@
-// GET /api/github: Naishadh's public GitHub contributions for the last year, as JSON for the home page's calendar.
-// Reads the calendar GitHub shows on his profile (no token needed). Netlify's CDN keeps each answer for six hours
-// and can serve it for two more days while it refreshes, so GitHub is asked a few times a day at most.
-export const config = {
-  path: '/api/github',
-  // The CDN answers almost every request; this only stops someone using the function to hammer GitHub.
-  rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] },
-};
+// Reads Naishadh's public GitHub contribution calendar (the one on his profile; no token needed) and writes it as
+// JSON for the home page's "On GitHub" section. The Pages deploy workflow runs this on every deploy and every few
+// hours, so the calendar stays current without a server.
+// Usage: node tools/github-calendar.mjs <out.json>
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const USER = 'naishadhvytla';
-const SOURCE = `https://github.com/users/${USER}/contributions`;
-
-const noStore = { 'Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' };
-const cached = {
-  'Cache-Control': 'public, max-age=900',
-  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=21600, stale-while-revalidate=172800',
-};
+export const SOURCE = `https://github.com/users/${USER}/contributions`;
 
 const attr = (tag, name) => {
   const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`));
@@ -51,24 +44,27 @@ export function parseCalendar(html) {
   return { total: days.reduce((s, d) => s + d[1], 0), days };
 }
 
-export default async (req) => {
-  if (req.method !== 'GET' && req.method !== 'HEAD') return Response.json({ error: 'Use GET.' }, { status: 405, headers: noStore });
-  let html;
+// Fetches and parses the calendar; throws with a short reason if GitHub can't be reached or its page has changed.
+export async function readCalendar(fetchImpl = fetch) {
+  const res = await fetchImpl(SOURCE, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; naishadh.tech contribution calendar)', Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+  return { user: USER, ...parseCalendar(await res.text()), fetched: new Date().toISOString() };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const out = process.argv[2];
+  if (!out) { console.error('Usage: node tools/github-calendar.mjs <out.json>'); process.exit(2); }
   try {
-    const res = await fetch(SOURCE, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; naishadh.tech contribution calendar)', Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-    html = await res.text();
+    const data = await readCalendar();
+    await mkdir(dirname(out), { recursive: true });
+    await writeFile(out, JSON.stringify(data));
+    const active = data.days.filter((d) => d[1] > 0).length;
+    console.log(`Wrote ${out}: ${data.total} contributions on ${active} days, ${data.days[0][0]} to ${data.days.at(-1)[0]}.`);
   } catch (err) {
-    console.error('github: fetch failed', err);
-    return Response.json({ error: 'GitHub could not be reached.' }, { status: 502, headers: noStore });
+    console.error(`Could not read GitHub's calendar: ${err.message}`);
+    process.exit(1);
   }
-  try {
-    return Response.json({ user: USER, ...parseCalendar(html), fetched: new Date().toISOString() }, { headers: cached });
-  } catch (err) {
-    console.error('github: calendar not understood', err);
-    return Response.json({ error: 'GitHub’s calendar could not be read.' }, { status: 502, headers: noStore });
-  }
-};
+}
