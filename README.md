@@ -2,7 +2,7 @@
 
 A personal site with a home page, a research section with one page per paper, and a short profile page. It uses near-black type on white (with a dark theme), Geist and Geist Mono, collapsible panels, and an animated wireframe illustration in the hero. The pages are plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages. A small script run by the deploy workflow keeps the GitHub contribution calendar current.
 
-Earlier versions of the site are in the git history: the single-column design up to `d4e194d`, the comic-style design up to `f96441e`, and the Netlify-hosted version with the "Ask about my work" assistant up to `4a7b6cf`.
+Earlier versions of the site are in the git history: the single-column design up to `6338735`, the comic-style design up to `8bb4a58`, and the Netlify-hosted version with the "Ask about my work" assistant up to `b81e835`.
 
 ## Structure
 
