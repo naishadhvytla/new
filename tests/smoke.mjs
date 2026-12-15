@@ -81,6 +81,18 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.goto(BASE, { waitUntil: 'networkidle' });
     const order = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.id).join(' > '));
     if (order !== 'work > research > about > github > ask') fail(where, `sections in the wrong order: ${order}`);
+    // The work-card figures: 240 experiments with 14 filled (calibration, Table 3), and audit bars as long as their numbers say (BTFuseViT, Table 7).
+    const figs = await page.evaluate(() => ({
+      squares: document.querySelectorAll('.waf-row i').length,
+      filled: document.querySelectorAll('.waf-row i.on').length,
+      bars: [...document.querySelectorAll('.au-row')].map((r) => [r.querySelector('b').textContent, r.querySelector('.au-bar i').getBoundingClientRect().width / r.querySelector('.au-bar').getBoundingClientRect().width]),
+      labels: [...document.querySelectorAll('.card-art.is-fig .fig')].map((f) => f.getAttribute('role') === 'img' && (f.getAttribute('aria-label') || '').length > 60),
+      inside: [...document.querySelectorAll('.card-art.is-fig')].every((a) => { const f = a.querySelector('.fig').getBoundingClientRect(), r = a.getBoundingClientRect(); return f.left >= r.left && f.right <= r.right; }),
+    }));
+    if (figs.squares !== 240 || figs.filled !== 14) fail(where, `calibration figure has ${figs.filled} of ${figs.squares} squares filled`);
+    if (figs.bars.length !== 3 || figs.bars.some(([pc, w]) => Math.abs(parseFloat(pc) / 100 - w) > 0.01)) fail(where, `audit bars don't match their numbers: ${JSON.stringify(figs.bars)}`);
+    if (figs.labels.length !== 2 || !figs.labels.every(Boolean)) fail(where, 'a work-card figure has no text alternative');
+    if (!figs.inside) fail(where, 'a work-card figure is wider than its card');
     // The section nav stays on screen, fits on one line, and a section it jumps to isn't hidden under it.
     await page.click('.home-nav a[href="#research"]');
     await page.waitForFunction(() => Math.abs(document.getElementById('research').getBoundingClientRect().top - 72) < 4, null, { timeout: 3000 })
