@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../../css/style.css?v=20261215-1">
+<link rel="stylesheet" href="../../css/style.css?v=20261215-2">
 <script>
   // Follow the system's light or dark setting unless the visitor chose a theme here; apply it before first paint.
   (function () { var t = null; try { t = localStorage.getItem('nv-theme'); } catch (e) {}
@@ -59,6 +59,7 @@
 <p>Calibration tells you whether a model’s confidence can be believed: when it says 80%, is it right about 80% of the time? Papers on skeleton-based action recognition now report calibration, usually as an expected calibration error (ECE). On benchmarks with a few hundred test clips, though, that number is mostly noise. This study asks when it carries any information at all.</p>
 <h2>The problem</h2>
 <p>ECE is a binned estimate, and its bias grows as the test set shrinks and the number of classes grows. On MSR-Action3D, with 212 to 270 test clips and 20 classes, a perfectly calibrated model with the same confidences as a trained ST-GCN would report an adaptive ECE of about 0.077 from bias alone. The trained model reports 0.094. A number that a perfectly calibrated model would also produce can’t, on its own, be evidence of miscalibration.</p>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/calibration/fig-1.webp" width="1027" height="422" alt="Three reliability diagrams for ST-GCN on MSR-Action3D, MSR-DailyActivity3D and UTKinect-Action3D. The bars sit close to the diagonal, and the panels report adaptive ECEs of 0.094, 0.128 and 0.152 against null floors of 0.077, 0.108 and 0.121." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 1 in the paper.</span> Reliability diagrams for ST-GCN on the three small datasets, pooled over splits and seeds, with 15 equal-mass bins. Each bar spans one bin’s confidence range at the bin’s accuracy, and the dashed line is perfect calibration. Each panel gives the mean adaptive ECE of its 20 experiments and the floor that a perfectly calibrated model would report.</figcaption></figure>
 <h2>What we did</h2>
 <ul>
   <li>Tested every experiment against a <strong>matched null</strong>: consistency resampling with the predictions held fixed, which simulates a perfectly calibrated model with the same confidences.</li>
@@ -77,7 +78,9 @@
   <tr><th scope="row">Excess ECE of ST-GCN along the training-size ladder</th><td>0.106 → 0.021</td></tr>
   <tr><th scope="row">Pooled excess that stays detectable when shared clips and subjects are accounted for</th><td>0.019</td></tr>
 </tbody></table></div>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/calibration/fig-2.webp" width="1640" height="638" alt="Two line charts. Left: the power of the matched-null test rises with the true calibration error and reaches 80% at an error of about 0.10 to 0.15 on the three small datasets, later at the Holm level. Right: the smallest detectable error falls steadily as the test set grows from 50 to 16,000 clips, for both the adaptive ECE and the KS statistic." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 2 in the paper.</span> How much miscalibration the matched-null test can detect. (a) Power against the true calibration error for single experiments with their own confidence profiles, at α = 0.05 and at the Holm level 0.05/240. (b) The smallest error detectable with 80% power against the test-set size, for synthetic profiles with 20 classes; diamonds are the medians of the real small-dataset experiments.</figcaption></figure>
 <p>2s-AGCN and CTR-GCN were worse calibrated than ST-GCN from 10,000 training clips on, in all six seeds, and at matched training steps from 6,000 on; graph ablations trace most of the 2s-AGCN gap to its learned graph. Fitted on one or two validation subjects, no post-hoc method improved the Brier score or NLL. Cross-fitted on five, vector scaling improved both. Label smoothing and focal loss made both worse, and a five-seed ensemble improved them at five times the cost.</p>
+<figure class="paper-fig"><div class="paper-fig-img"><img src="../../assets/research/calibration/fig-3.webp" width="1640" height="610" alt="Three charts. Left: on NTU RGB+D 60 most experiments’ adaptive ECE sits well above its null floor, while on the small datasets the observed values and the floor overlap. Middle: along the NTU training-size ladder, the excess ECE of ST-GCN falls from about 0.10 to 0.02, while 2s-AGCN and CTR-GCN end near 0.06. Right: top-1 accuracy rises from about 0.3 to 0.8 for every model." loading="lazy" decoding="async"></div><figcaption><span class="paper-fig-n">Figure 3 in the paper.</span> (a) Observed adaptive ECE and its matched null floor for every experiment, against √(K/n<sub>test</sub>). (b) Excess adaptive ECE on the NTU RGB+D 60 ladder with a fixed test set, for ST-GCN, 2s-AGCN and CTR-GCN trained to their validation optimum; the dashed lines are 2s-AGCN with a frozen graph and ST-GCN with a fixed step budget. (c) Top-1 accuracy on the same rungs. Error bars are ±1 s.d. over three seeds.</figcaption></figure>
 <p>At conventional benchmark sizes, a single experiment does not measure a skeleton model’s calibration. The matched null and its power analysis work for any calibration study with a small test set.</p>
 <h2>My part</h2>
 <p>I’m the first author. I built the pipeline, a resumable Colab notebook with topology and accuracy gates and a stored table of model outputs, ran the experiments and the null-model analysis, and published the code that regenerates every number, table and figure in the paper.</p>
@@ -103,6 +106,6 @@
   </nav>
 </footer>
 </div>
-<script src="../../js/main.js?v=20261215-1"></script>
+<script src="../../js/main.js?v=20261215-2"></script>
 </body>
 </html>
