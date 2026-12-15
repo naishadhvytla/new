@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261214-3">
+<link rel="stylesheet" href="css/style.css?v=20261215-1">
 <script>
   // Follow the system's light or dark setting unless the visitor chose a theme here; apply it before first paint.
   (function () { var t = null; try { t = localStorage.getItem('nv-theme'); } catch (e) {}
@@ -100,18 +100,21 @@
     <div class="section-head"><h2 class="h2" id="work-h">Selected work</h2></div>
     <div class="work-grid">
       <article class="card">
-        <div class="card-art">
-          <div class="mock" aria-hidden="true">
-            <div class="mock-head"><span class="mock-path"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>st-gcn / msr-action3d</span><span class="mock-status">Matched null</span></div>
-            <div class="mock-steps">
-              <div class="mock-step"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><b>Measure</b><small>ECE, Brier, NLL</small></div>
-              <span class="mock-join"></span>
-              <div class="mock-step is-on"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg><b>Null test</b><small>vs. perfect calibration</small></div>
-              <span class="mock-join"></span>
-              <div class="mock-step"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><b>Verdict</b><small>Separable or not</small></div>
+        <div class="card-art is-fig">
+          <div class="fig" role="img" aria-label="A grid of 240 calibration experiments with 14 filled in: those whose calibration error stands out from measurement noise. MSR-Action3D 11 of 80, DailyActivity3D 1 of 80, UTKinect 2 of 80. An empty square is not proof of good calibration: one experiment only detects errors of about 0.15.">
+            <div class="mock-head"><span class="mock-path"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>st-gcn / 240 experiments</span><span class="mock-status">Holm-corrected</span></div>
+            <div class="fig-body">
+              <div class="fig-lede"><p class="fig-big">14<small>of 240</small></p><p>experiments show a calibration error that measurement noise can’t explain</p></div>
+              <div class="waf">
+              <div class="waf-group"><p class="waf-name">MSR-Action3D<b>11 of 80</b></p><div class="waf-rows"><div class="waf-row"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+              <div class="waf-group"><p class="waf-name">DailyActivity3D<b>1 of 80</b></p><div class="waf-rows"><div class="waf-row"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+              <div class="waf-group"><p class="waf-name">UTKinect<b>2 of 80</b></p><div class="waf-rows"><div class="waf-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="waf-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+              </div>
+              <p class="fig-key"><span><i class="k-on"></i>Stands out from noise</span><span><i class="k-off"></i>Can’t be told apart</span></p>
+              <p class="fig-cap">Each square is one ST-GCN experiment; each row is one input stream. An empty square isn’t proof of good calibration: one experiment only detects errors of about 0.15.</p>
             </div>
           </div>
-          <span class="card-art-note">Illustrative preview</span>
+          <span class="card-art-note">From the paper · Table 3</span>
         </div>
         <div class="card-body">
           <p class="eyebrow">Trustworthy ML · First author · Accepted</p>
@@ -121,20 +124,21 @@
         </div>
       </article>
       <article class="card">
-        <div class="card-art">
-          <div class="mock" aria-hidden="true">
-            <div class="mock-head"><span class="mock-path"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>brain-mri / test set</span><span class="mock-status">De-duplicated</span></div>
-            <div class="mock-stats">
-              <div class="mock-stat"><span>Accuracy</span><b>95.19<small>%</small></b></div>
-              <div class="mock-stat"><span>Macro AUC</span><b>0.990</b></div>
-            </div>
-            <div class="mock-audit">
-              <div class="mock-audit-row"><span>Duplicate audit</span><b>73.7%</b></div>
-              <div class="mock-bar"><i></i></div>
-              <p class="mock-bar-note">of test images had a copy in training. All removed.</p>
+        <div class="card-art is-fig">
+          <div class="fig" role="img" aria-label="Duplicate audit. Test images with a copy or close match in the training data: 73.7% of Nickparvar test (1,179 of 1,600), 65.3% of BRISC test (653 of 1,000), 64.7% of PMRAM (973 of 1,505). After removing them, on the Nickparvar test set: accuracy 95.19%, macro AUC 0.990, ECE 1.13%.">
+            <div class="mock-head"><span class="mock-path"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>brain-mri / test sets</span><span class="mock-status">Audited</span></div>
+            <div class="fig-body">
+              <div class="fig-lede"><p class="fig-big">73.7%</p><p>of the Nickparvar test images had a copy or close match in the training data</p></div>
+              <div class="au">
+              <div class="au-row"><p><span>Nickparvar test</span><span>1,179 of 1,600<b>73.7%</b></span></p><div class="au-bar"><i style="width: 73.7%"></i></div></div>
+              <div class="au-row"><p><span>BRISC test</span><span>653 of 1,000<b>65.3%</b></span></p><div class="au-bar"><i style="width: 65.3%"></i></div></div>
+              <div class="au-row"><p><span>PMRAM</span><span>973 of 1,505<b>64.7%</b></span></p><div class="au-bar"><i style="width: 64.7%"></i></div></div>
+              </div>
+              <p class="fig-sub">After removal · Nickparvar test</p>
+              <div class="fig-stats"><div><span>Accuracy</span><b>95.19<small>%</small></b></div><div><span>Macro AUC</span><b>0.990</b></div><div><span>ECE</span><b>1.13<small>%</small></b></div></div>
             </div>
           </div>
-          <span class="card-art-note">Illustrative preview</span>
+          <span class="card-art-note">From the paper · Tables 7 and 8</span>
         </div>
         <div class="card-body">
           <p class="eyebrow">Medical imaging · Second author</p>
@@ -298,6 +302,6 @@
     </div>
   </footer>
 </div>
-<script src="js/main.js?v=20261214-3"></script>
+<script src="js/main.js?v=20261215-1"></script>
 </body>
 </html>
