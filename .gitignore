@@ -1,2 +1,3 @@
 node_modules/
-.netlify/
+# written by `npm run calendar` for local previews; the deploy workflow makes its own
+data/
