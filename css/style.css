@@ -193,8 +193,12 @@ button { font: inherit; color: inherit; }
 .card-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
 
 .card--wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 54%) minmax(0, 1fr); }
-.card--wide .card-shot { position: relative; min-height: 260px; border-right: 1px solid var(--line); background: var(--soft); overflow: hidden; }
-.card--wide .card-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.card--wide .card-shot {
+  position: relative; display: grid; place-items: center; padding: 28px 30px 40px; border-right: 1px solid var(--line); overflow: hidden;
+  background-color: var(--soft); background-image: radial-gradient(var(--dot) 1px, transparent 1.4px); background-size: 18px 18px;
+}
+/* a close crop of the live app's example panel, shown at about its real size so its text stays readable */
+.card--wide .card-shot img { width: 100%; max-width: 440px; height: auto; border-radius: 10px; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 12px 32px rgb(0 0 0 / .08); }
 .card--wide .card-body { display: flex; flex-direction: column; justify-content: center; padding: 40px 30px; }
 .shot-dark { display: none !important; }
 :root[data-theme="dark"] .shot-light { display: none !important; }
@@ -370,6 +374,12 @@ details[open] > summary .chev { rotate: 180deg; }
 .facts-table td { text-align: right; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .facts-table tr + tr > * { border-top: 1px solid var(--line); }
 .table-scroll { overflow-x: auto; }
+.prose .paper-fig { margin-top: 32px; margin-bottom: 8px; }
+.prose .paper-fig-img { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.prose .paper-fig-img img { width: 100%; height: auto; }
+:root[data-theme="dark"] .prose .paper-fig-img { filter: brightness(.9); }
+.paper-fig figcaption { margin-top: 12px; font-size: .8125rem; line-height: 1.65; color: var(--muted); }
+.paper-fig-n { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg); }
 
 .related { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
 .related h2 { font-size: .875rem; line-height: 1.4; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--r-faint); }
@@ -417,7 +427,7 @@ details[open] > summary .chev { rotate: 180deg; }
   .illo-canvas { max-width: 460px; }
   .work-grid { grid-template-columns: minmax(0, 1fr); }
   .card--wide { grid-template-columns: minmax(0, 1fr); }
-  .card--wide .card-shot { min-height: 0; aspect-ratio: 16 / 9; border-right: 0; border-bottom: 1px solid var(--line); }
+  .card--wide .card-shot { border-right: 0; border-bottom: 1px solid var(--line); }
   .about { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
@@ -433,6 +443,7 @@ details[open] > summary .chev { rotate: 180deg; }
   .card-body, .card--wide .card-body { padding: 26px 20px 26px; }
   .card-title { font-size: 1.5rem; }
   .card-art.is-fig { min-height: 0; padding: 22px 12px 36px; }
+  .card--wide .card-shot { padding: 20px 14px 34px; }
   .fig-body { padding: 14px 12px 13px; }
   .fig-big { font-size: 2.25rem; }
   .waf-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -446,6 +457,7 @@ details[open] > summary .chev { rotate: 180deg; }
   .idx-row { flex-direction: column; padding: 28px 0; }
   .idx-main a { font-size: 1.25rem; }
   .prose h2 { font-size: 1.4375rem; }
+  .prose .paper-fig-img { padding: 8px; }
   .facts-table td { white-space: normal; }
 }
 
@@ -456,6 +468,7 @@ details[open] > summary .chev { rotate: 180deg; }
   .home-nav-in { justify-content: flex-end; }
   .home-nav .site-nav { gap: 4px 10px; }
   .au-row p { font-size: .625rem; }
+  .note-lead { display: none; }
 }
 
 @media print {

@@ -5,6 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8080/';
 const PAGES = ['', 'research/', 'research/calibration/', 'research/btfusevit/', 'research/lung-histopathology/', 'research/hgrl-atn/', 'notes/calibration-floor/', 'notes/duplicate-audit/', 'notes/lab-shift/', 'online/', '404.html'];
+// How many of the paper's own figures each research page shows.
+const PAPER_FIGS = { 'research/calibration/': 3, 'research/btfusevit/': 3, 'research/lung-histopathology/': 2, 'research/hgrl-atn/': 2 };
 const failures = [];
 const fail = (where, msg) => failures.push(`[${where}] ${msg}`);
 const checkedLinks = new Map();
@@ -68,6 +70,33 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
         if (!target.ok) fail(where, `link ${href} does not resolve`);
         else if (u.hash.length > 1 && target.html && !target.html.includes(`id="${decodeURIComponent(u.hash.slice(1))}"`)) fail(where, `link ${href} points at a missing anchor`);
       }
+
+      // Paper pages show the paper's own figures: each one loads, fits the column, has alt text,
+      // and its caption names the same figure number as its file (fig-N.webp).
+      const paperFigs = await page.evaluate(async () => {
+        const all = [...document.querySelectorAll('.paper-fig')];
+        const imgs = all.map((f) => f.querySelector('img'));
+        imgs.forEach((i) => { if (i) i.loading = 'eager'; });
+        await Promise.all(imgs.map((i) => i && i.decode().catch(() => null)));
+        const col = document.querySelector('.prose')?.getBoundingClientRect().width || 0;
+        return all.map((f, k) => {
+          const i = imgs[k];
+          return {
+            file: i && i.getAttribute('src').match(/fig-(\d+)\.webp$/)?.[1],
+            loaded: !!i && i.complete && i.naturalWidth > 0,
+            alt: (i && i.alt.trim().length) || 0,
+            cap: f.querySelector('figcaption')?.textContent.match(/^Figure (\d+) in the (paper|manuscript)\. \S/)?.[1],
+            fits: !!i && i.getBoundingClientRect().width <= col + 0.5,
+          };
+        });
+      });
+      if (paperFigs.length !== (PAPER_FIGS[path] || 0)) fail(where, `expected ${PAPER_FIGS[path] || 0} paper figures, found ${paperFigs.length}`);
+      paperFigs.forEach((f, k) => {
+        if (!f.loaded) fail(where, `paper figure ${k + 1} did not load`);
+        if (f.alt < 60) fail(where, `paper figure ${k + 1} has no real alt text`);
+        if (!f.file || f.cap !== f.file) fail(where, `paper figure ${k + 1}: caption says Figure ${f.cap}, file is fig-${f.file}`);
+        if (!f.fits) fail(where, `paper figure ${k + 1} is wider than the text column`);
+      });
 
       if (vp.width === 1440) {
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
