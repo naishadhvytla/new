@@ -24,10 +24,10 @@ const pages = [
 const entities = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
 function pageText(html) {
   let s = html.slice(html.indexOf('<main'), html.lastIndexOf('</footer>') + 9 || undefined);
-  // Drop interface text: the assistant, the GitHub calendar, the hero illustration, illustrative card windows, call-to-action links, related-link lists.
+  // Drop interface text: the assistant, the GitHub calendar, the hero illustration, the work-card figures, call-to-action links, related-link lists.
   s = s.replace(/<section class="section" id="(ask|github)"[\s\S]*?<\/section>/g, ' ')
     .replace(/<figure class="illo"[\s\S]*?<\/figure>/g, ' ')
-    .replace(/<div class="card-art">[\s\S]*?<span class="card-art-note">Illustrative preview<\/span>\s*<\/div>/g, ' ')
+    .replace(/<div class="card-art[^"]*">[\s\S]*?<span class="card-art-note">[^<]*<\/span>\s*<\/div>/g, ' ')
     .replace(/<p class="(hero-links|card-links|links|crumb)">[\s\S]*?<\/p>/g, ' ')
     .replace(/<a class="arrow-link[^"]*"[^>]*>[\s\S]*?<\/a>/g, ' ')
     .replace(/<section class="related"[\s\S]*?<\/section>/g, ' ')
