@@ -413,12 +413,13 @@ details[open] > summary .chev { rotate: 180deg; }
 /* Profile page */
 .profile { padding: 70px 0 80px; }
 .profile-label { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.monogram {
-  margin-top: 42px; width: 126px; height: 132px; display: grid; place-items: center;
-  background: var(--soft); border: 7px solid var(--bg); outline: 1px solid var(--line);
+/* The photo's white backdrop takes the print's light grey, so the print keeps its edge in both themes. */
+.portrait {
+  margin-top: 42px; width: 164px; isolation: isolate;
+  background: #f3f3f3; border: 7px solid var(--bg); outline: 1px solid var(--line);
   box-shadow: 0 6px 22px rgb(0 0 0 / .09); rotate: -3deg;
-  font-size: 3.25rem; font-style: italic; font-weight: 400; letter-spacing: -.04em;
 }
+.portrait img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .profile-roles { margin-top: 26px; font: 400 .6875rem/1.4 var(--mono); }
 .profile h1 { margin-top: 20px; font-size: 3.5rem; line-height: 1.1; font-weight: 500; letter-spacing: -.035em; }
 .profile p { margin-top: 18px; max-width: 34rem; font-size: 1rem; line-height: 1.85; color: var(--muted); }

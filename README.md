@@ -11,7 +11,7 @@ index.html                     Home: hero, selected work, project archive, about
 research/index.html            Research index
 research/<paper>/index.html    One write-up per paper: calibration, btfusevit, lung-histopathology, hgrl-atn
 notes/<note>/index.html        Short notes, listed under "Notes" in research/index.html: calibration-floor, duplicate-audit, lab-shift
-online/index.html              Short profile page (linked as "Online profile")
+online/index.html              Short profile page (linked as "Online profile"), with the photo in assets/naishadh-vytla.webp
 404.html                       Page GitHub Pages serves for missing paths (uses root-relative links)
 css/style.css                  Colour tokens (light and dark), layout and components for every page
 js/main.js                     Theme toggle, the hero illustration, the GitHub calendar and the copy-email button
