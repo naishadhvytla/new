@@ -11,7 +11,7 @@ index.html                     Home: hero, selected work, project archive, about
 research/index.html            Research index
 research/<paper>/index.html    One write-up per paper: calibration, btfusevit, lung-histopathology, hgrl-atn
 notes/<note>/index.html        Short notes, listed under "Notes" in research/index.html: calibration-floor, duplicate-audit, lab-shift
-online/index.html              Short profile page (linked as "Online profile"), with the photo in assets/naishadh-vytla.webp
+online/index.html              One-screen profile page laid out like the social card (linked as "Online profile"); its cut-out photo is assets/naishadh-vytla.webp
 404.html                       Page GitHub Pages serves for missing paths (uses root-relative links)
 css/style.css                  Colour tokens (light and dark), layout and components for every page
 js/main.js                     Theme toggle, the hero illustration, the GitHub calendar and the copy-email button
@@ -60,7 +60,7 @@ Notes:
 If the address changes, update it in all of these places:
 
 - Every page's `<head>`: `<link rel="canonical">`, `og:url`, `og:image` and `twitter:image`, plus `url` in the JSON-LD block on `index.html`
-- `online/index.html`: the "Visit naishadh.tech" button text
+- `online/index.html`: the "naishadh.tech" link text
 - `tools/social-card.html`: the address in the bottom-left corner, then re-render `assets/social-card.jpg`
 - `resume/resume.tex`: the portfolio link in the header, then rebuild the PDF
 
