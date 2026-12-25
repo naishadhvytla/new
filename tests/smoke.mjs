@@ -117,6 +117,18 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       resume: [...document.querySelectorAll('.home-nav a[href$=".pdf"]')].map((a) => [a.textContent.includes('↗'), !!a.querySelector('svg.icon')]),
       ask: !!document.querySelector('#ask, [data-ask-link], [data-ask-mode]'),
     }));
+    // The published paper: its status and DOI on the home page and its own page, and a share card that really is 1200x630.
+    const doi = 'https://doi.org/10.1109/ACCESS.2026.3766037';
+    const pub = await page.evaluate(async (href) => {
+      const doc = new DOMParser().parseFromString(await (await fetch('research/calibration/')).text(), 'text/html');
+      const card = new Image();
+      card.src = 'assets/' + document.querySelector('meta[property="og:image"]').content.split('/').pop();
+      await card.decode().catch(() => {});
+      return { row: document.querySelector('#research .when')?.textContent, home: document.querySelectorAll(`#work a[href="${href}"]`).length,
+        page: doc.querySelectorAll(`main a[href="${href}"]`).length, card: `${card.naturalWidth}x${card.naturalHeight}` };
+    }, doi);
+    if (pub.row !== 'IEEE Accesspublished' || pub.home !== 1 || pub.page !== 2) fail(where, `published paper: ${JSON.stringify(pub)}`);
+    if (pub.card !== '1200x630') fail(where, `social card is ${pub.card}`);
     if (home.status !== 'Open to AI/ML engineering and research roles · Graduating 2027') fail(where, `availability line reads "${home.status}"`);
     if (home.stats.join(' ') !== '14.7% 3.1%') fail(where, `Triage card numbers: ${home.stats}`);
     if (home.resume.length !== 1 || home.resume[0][0] || !home.resume[0][1]) fail(where, 'the nav résumé link should use the arrow icon, not a ↗ glyph');

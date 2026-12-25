@@ -18,7 +18,7 @@ js/main.js                     Theme toggle, the hero illustration, the GitHub c
 assets/                        Icons, social card, résumé PDF, work/ screenshots, and research/<paper>/ figures
 resume/resume.tex              LaTeX source for the résumé PDF
 tools/github-calendar.mjs      Reads GitHub's public contribution calendar and writes it as data/github.json
-tools/social-card.html         Source for assets/social-card.png (render at 1200×630 and screenshot)
+tools/social-card.html         Source for assets/social-card.jpg (render at 1200×630 and screenshot); uses social-card-photo.jpg beside it
 tests/calendar.mjs             Checks of the calendar reader against a copy of GitHub's markup (no network)
 tests/github-live.mjs          Reads the real GitHub calendar, to catch GitHub changing its page (warning only in CI)
 tests/smoke.mjs                CI-only Playwright smoke test (not needed to run the site)
@@ -61,7 +61,7 @@ If the address changes, update it in all of these places:
 
 - Every page's `<head>`: `<link rel="canonical">`, `og:url`, `og:image` and `twitter:image`, plus `url` in the JSON-LD block on `index.html`
 - `online/index.html`: the "Visit naishadh.tech" button text
-- `tools/social-card.html`: the address in the bottom-right corner, then re-render `assets/social-card.png`
+- `tools/social-card.html`: the address in the bottom-left corner, then re-render `assets/social-card.jpg`
 - `resume/resume.tex`: the portfolio link in the header, then rebuild the PDF
 
 After deploying, refresh the cached share preview with LinkedIn's Post Inspector.
@@ -87,7 +87,7 @@ Bump the `?v=` value on `css/style.css` and `js/main.js` in every page so return
 - **Project archive, experience, recognition:** `<details>` panels in `index.html`. Each row is a few lines of HTML; copy one and change the text.
 - **Research:** add or update a paper in three places: its page under `research/<paper>/`, its row in `research/index.html`, and its row in the Research list on the home page. Every number on those pages comes from the final manuscripts; keep it that way as revisions come in. Each paper page also shows a few of the paper's own figures, cropped from the manuscript PDF into `assets/research/<paper>/fig-N.webp` (N is the figure's number in the paper) and placed as a `<figure class="paper-fig">` with alt text that states what the figure shows and a caption that starts "Figure N in the paper" (or "in the manuscript" while it is under review). If a revision changes a figure, crop it again from the new PDF at the same width and update its caption; check with every co-author before adding figures from a paper that is still under review.
 - **Notes:** each note is a page under `notes/<note>/` with a row under "Notes" in `research/index.html`, and is linked from the Related list of the paper it builds on. Publish a note only once it has been checked against the paper.
-- **Paper status:** set by each paper's `state` ("accepted" or "under review"). It shows in the paper page's kicker, as the badge in `research/index.html`, and under the venue in the home page's Research list. Update all three, and the résumé, when a decision arrives.
+- **Paper status:** set by each paper's `state` ("published", "accepted" or "under review"). It shows in the paper page's kicker, as the badge in `research/index.html`, and under the venue in the home page's Research list. Update all three, and the résumé, when a decision arrives. A published paper also links to its DOI from the top of its page, its Status section and its home page card; when IEEE assigns the calibration paper a volume and page numbers, add them to the citation in its Status section. The paper counts in the `research/` intro and descriptions, the hero sentence and `tools/social-card.html` mention status too.
 - **Phone number:** left off the site and the public résumé on purpose, since both are public.
 
 ## Résumé

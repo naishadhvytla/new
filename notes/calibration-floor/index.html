@@ -13,14 +13,14 @@
 <meta property="og:url" content="https://naishadh.tech/notes/calibration-floor/">
 <meta property="og:title" content="A perfectly calibrated model can still report an ECE of 0.077">
 <meta property="og:description" content="Why calibration numbers on small benchmarks need a matched null, and how I’d report them now.">
-<meta property="og:image" content="https://naishadh.tech/assets/social-card.png">
+<meta property="og:image" content="https://naishadh.tech/assets/social-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Naishadh Vytla, AI/ML Engineer. Generative AI, computer vision and trustworthy machine learning.">
+<meta property="og:image:alt" content="Naishadh Vytla, AI/ML Engineer and Applied AI Researcher, beside a head-and-shoulders photo.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="A perfectly calibrated model can still report an ECE of 0.077">
 <meta name="twitter:description" content="Why calibration numbers on small benchmarks need a matched null, and how I’d report them now.">
-<meta name="twitter:image" content="https://naishadh.tech/assets/social-card.png">
+<meta name="twitter:image" content="https://naishadh.tech/assets/social-card.jpg">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../../assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
@@ -56,7 +56,7 @@
   <p class="page-sub">Why calibration numbers on small benchmarks need a matched null, and how I’d report them now.</p>
   <hr class="page-rule">
   <div class="prose">
-<p>Expected calibration error (ECE) is now a standard line in papers on skeleton-based action recognition. On the benchmarks most of those papers use, though, the number is mostly an artifact of the test set’s size. This is the example that started my first-author study, now accepted at IEEE Access.</p>
+<p>Expected calibration error (ECE) is now a standard line in papers on skeleton-based action recognition. On the benchmarks most of those papers use, though, the number is mostly an artifact of the test set’s size. This is the example that started my first-author study, now published in IEEE Access.</p>
 <h2>The example</h2>
 <p>MSR-Action3D has 20 classes and, depending on the split, 212 to 270 test clips. Take the confidences a trained ST-GCN produces on it, and give them to a model that is perfectly calibrated by construction. That model reports an adaptive ECE of about <strong>0.077</strong>, purely from estimator bias. The trained ST-GCN reports 0.094.</p>
 <p>So most of the 0.094 is what you would see even if nothing were wrong. ECE is a binned estimate, and its bias grows as the test set shrinks and the number of classes grows.</p>
